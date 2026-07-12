@@ -16,7 +16,7 @@ void main() {
     SharedPreferences.setMockInitialValues({'user_name': 'حاتم'});
     final preferences = await SharedPreferences.getInstance();
     final repository = HomeRepository(HomeLocalDataSource(preferences));
-    final workoutRepository = _FakeWorkoutRepository();
+    final workoutRepository = _FakeWorkoutRepository(repository);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -33,8 +33,8 @@ void main() {
 }
 
 class _FakeWorkoutRepository extends WorkoutRepository {
-  _FakeWorkoutRepository()
-    : super(WorkoutLocalDataSource(IsarDatabaseService()));
+  _FakeWorkoutRepository(HomeRepository homeRepository)
+    : super(WorkoutLocalDataSource(IsarDatabaseService()), homeRepository);
 
   @override
   Future<String> getNextRoutineName() async => 'Push Day';

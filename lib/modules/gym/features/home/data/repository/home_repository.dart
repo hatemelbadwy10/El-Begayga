@@ -10,4 +10,12 @@ class HomeRepository {
   Future<void> saveUserName(String name) => _localDataSource.saveUserName(name);
 
   Future<void> clearUserName() => _localDataSource.clearUserName();
+
+  bool getAllowMultipleSessionsToday() {
+    return _localDataSource.getAllowMultipleSessionsToday();
+  }
+
+  Future<void> saveAllowMultipleSessionsToday(bool value) {
+    return _localDataSource.saveAllowMultipleSessionsToday(value);
+  }
 }

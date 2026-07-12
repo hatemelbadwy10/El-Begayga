@@ -13,7 +13,6 @@ class ActiveWorkoutState extends Equatable {
   final Map<String, String> previousStats;
   final Map<String, List<String>> exerciseHistory;
   final CardioInput cardioInput;
-  final Duration elapsed;
   final String errorMessage;
 
   const ActiveWorkoutState({
@@ -27,7 +26,6 @@ class ActiveWorkoutState extends Equatable {
     this.previousStats = const <String, String>{},
     this.exerciseHistory = const <String, List<String>>{},
     this.cardioInput = const CardioInput(),
-    this.elapsed = Duration.zero,
     this.errorMessage = '',
   });
 
@@ -42,7 +40,6 @@ class ActiveWorkoutState extends Equatable {
     Map<String, String>? previousStats,
     Map<String, List<String>>? exerciseHistory,
     CardioInput? cardioInput,
-    Duration? elapsed,
     String? errorMessage,
   }) {
     return ActiveWorkoutState(
@@ -57,7 +54,6 @@ class ActiveWorkoutState extends Equatable {
       previousStats: previousStats ?? this.previousStats,
       exerciseHistory: exerciseHistory ?? this.exerciseHistory,
       cardioInput: cardioInput ?? this.cardioInput,
-      elapsed: elapsed ?? this.elapsed,
       errorMessage: errorMessage ?? this.errorMessage,
     );
   }
@@ -109,7 +105,6 @@ class ActiveWorkoutState extends Equatable {
     previousStats,
     exerciseHistory,
     cardioInput,
-    elapsed,
     errorMessage,
   ];
 }

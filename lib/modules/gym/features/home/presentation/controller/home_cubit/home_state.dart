@@ -10,6 +10,7 @@ class HomeState extends Equatable {
   final String nextRoutineName;
   final bool hasSessionToday;
   final String? todaySessionName;
+  final bool allowMultipleSessionsToday;
 
   const HomeState({
     this.status = HomeStatus.initial,
@@ -19,6 +20,7 @@ class HomeState extends Equatable {
     this.nextRoutineName = 'Push Day',
     this.hasSessionToday = false,
     this.todaySessionName,
+    this.allowMultipleSessionsToday = false,
   });
 
   HomeState copyWith({
@@ -29,6 +31,7 @@ class HomeState extends Equatable {
     String? nextRoutineName,
     bool? hasSessionToday,
     String? todaySessionName,
+    bool? allowMultipleSessionsToday,
   }) {
     return HomeState(
       status: status ?? this.status,
@@ -38,6 +41,8 @@ class HomeState extends Equatable {
       nextRoutineName: nextRoutineName ?? this.nextRoutineName,
       hasSessionToday: hasSessionToday ?? this.hasSessionToday,
       todaySessionName: todaySessionName ?? this.todaySessionName,
+      allowMultipleSessionsToday:
+          allowMultipleSessionsToday ?? this.allowMultipleSessionsToday,
     );
   }
 
@@ -50,5 +55,6 @@ class HomeState extends Equatable {
     nextRoutineName,
     hasSessionToday,
     todaySessionName,
+    allowMultipleSessionsToday,
   ];
 }

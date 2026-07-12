@@ -19,7 +19,6 @@ Future<void> main() async {
       supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
       path: 'assets/lang',
       fallbackLocale: const Locale('ar', 'EG'),
-      startLocale: const Locale('ar', 'EG'),
       child: const GymCycleApp(),
     ),
   );

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -12,7 +10,6 @@ part 'active_workout_state.dart';
 
 class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
   final WorkoutRepository _repository;
-  Timer? _timer;
 
   ActiveWorkoutCubit(this._repository) : super(const ActiveWorkoutState());
 
@@ -63,10 +60,8 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
           exerciseSetsToFailure: exerciseSetsToFailure,
           previousStats: previousStats,
           exerciseHistory: exerciseHistory,
-          elapsed: Duration.zero,
         ),
       );
-      _startTimer();
     } catch (error) {
       emit(
         state.copyWith(
@@ -308,16 +303,6 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     return '$exerciseIndex-$setNumber';
   }
 
-  void _startTimer() {
-    _timer?.cancel();
-    final startedAt = DateTime.now();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!isClosed) {
-        emit(state.copyWith(elapsed: DateTime.now().difference(startedAt)));
-      }
-    });
-  }
-
   String _formatPreviousStat(List<ExerciseLogHistoryEntry> entries) {
     if (entries.isEmpty) return 'Last: -- kg x -- reps';
     if (entries.first.exercise.targetMuscleGroup == 'Cardio') {
@@ -357,11 +342,5 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
       return bVolume.compareTo(aVolume);
     });
     return completedSets.first;
-  }
-
-  @override
-  Future<void> close() {
-    _timer?.cancel();
-    return super.close();
   }
 }

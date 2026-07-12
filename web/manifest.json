@@ -1,11 +1,11 @@
 {
-    "name": "gym_cycle",
-    "short_name": "gym_cycle",
+    "name": "El Begayga",
+    "short_name": "El Begayga",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Personal gym tracker.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

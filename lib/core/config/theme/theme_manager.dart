@@ -4,6 +4,7 @@ class ThemeManager {
   static ThemeData get lightTheme {
     return ThemeData(
       colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2563EB)),
+      appBarTheme: const AppBarTheme(surfaceTintColor: Colors.transparent),
       useMaterial3: true,
     );
   }
@@ -31,6 +32,7 @@ class ThemeManager {
         centerTitle: false,
         backgroundColor: background,
         foregroundColor: Color(0xFFF9FAFB),
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
       ),
       cardTheme: CardThemeData(

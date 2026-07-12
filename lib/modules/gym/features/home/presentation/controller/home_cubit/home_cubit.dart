@@ -16,7 +16,11 @@ class HomeCubit extends Cubit<HomeState> {
   Future<void> loadUser() async {
     final userName = _repository.getUserName();
     final nextRoutineName = await _workoutRepository.getNextRoutineName();
-    final hasSessionToday = await _workoutRepository.hasSessionToday();
+    final allowMultipleSessionsToday = _repository
+        .getAllowMultipleSessionsToday();
+    final hasSessionToday = allowMultipleSessionsToday
+        ? false
+        : await _workoutRepository.hasSessionToday();
     final lastSession = await _workoutRepository.getLastSession();
     emit(
       state.copyWith(
@@ -25,6 +29,7 @@ class HomeCubit extends Cubit<HomeState> {
         needsName: userName == null,
         nextRoutineName: nextRoutineName,
         hasSessionToday: hasSessionToday,
+        allowMultipleSessionsToday: allowMultipleSessionsToday,
         todaySessionName: hasSessionToday
             ? lastSession?.executedRoutineName
             : null,
@@ -41,7 +46,11 @@ class HomeCubit extends Cubit<HomeState> {
 
     await _repository.saveUserName(trimmedName);
     final nextRoutineName = await _workoutRepository.getNextRoutineName();
-    final hasSessionToday = await _workoutRepository.hasSessionToday();
+    final allowMultipleSessionsToday = _repository
+        .getAllowMultipleSessionsToday();
+    final hasSessionToday = allowMultipleSessionsToday
+        ? false
+        : await _workoutRepository.hasSessionToday();
     final lastSession = await _workoutRepository.getLastSession();
     emit(
       state.copyWith(
@@ -51,6 +60,7 @@ class HomeCubit extends Cubit<HomeState> {
         nameError: '',
         nextRoutineName: nextRoutineName,
         hasSessionToday: hasSessionToday,
+        allowMultipleSessionsToday: allowMultipleSessionsToday,
         todaySessionName: hasSessionToday
             ? lastSession?.executedRoutineName
             : null,
@@ -59,7 +69,10 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   Future<void> saveRestDay() async {
-    if (await _workoutRepository.hasSessionToday()) return;
+    if (!_repository.getAllowMultipleSessionsToday() &&
+        await _workoutRepository.hasSessionToday()) {
+      return;
+    }
     await _workoutRepository.saveRestDay();
     await loadUser();
   }

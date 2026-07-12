@@ -16,23 +16,7 @@ class ActiveWorkoutScreen extends StatelessWidget {
     return BlocBuilder<ActiveWorkoutCubit, ActiveWorkoutState>(
       builder: (context, state) {
         return Scaffold(
-          appBar: AppBar(
-            title: Text(state.routineName),
-            actions: [
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: 16),
-                child: Center(
-                  child: Text(
-                    _formatDuration(state.elapsed),
-                    style: const TextStyle(
-                      color: Color(0xFFF97316),
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          appBar: AppBar(title: Text(state.routineName)),
           body: _ActiveWorkoutBody(state: state),
           bottomNavigationBar: SafeArea(
             child: Container(
@@ -79,12 +63,6 @@ class ActiveWorkoutScreen extends StatelessWidget {
         );
       },
     );
-  }
-
-  String _formatDuration(Duration duration) {
-    final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
   }
 }
 
@@ -288,13 +266,6 @@ class _ExerciseLogCardState extends State<_ExerciseLogCard> {
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-                    if (widget.exercise.englishName.isNotEmpty) ...[
-                      const SizedBox(height: 3),
-                      Text(
-                        widget.exercise.englishName,
-                        style: const TextStyle(color: Color(0xFF94A3B8)),
-                      ),
-                    ],
                   ],
                 ),
               ),

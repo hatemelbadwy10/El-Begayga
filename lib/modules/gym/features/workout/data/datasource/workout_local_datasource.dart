@@ -83,8 +83,9 @@ class WorkoutLocalDataSource {
   Future<void> saveCompletedRoutine({
     required String routineName,
     required List<ExerciseLog> exercises,
+    required bool allowMultipleSessionsToday,
   }) async {
-    if (await hasSessionToday()) {
+    if (!allowMultipleSessionsToday && await hasSessionToday()) {
       throw StateError('You already logged today. Start again tomorrow.');
     }
 
@@ -102,8 +103,8 @@ class WorkoutLocalDataSource {
     await _isar.writeTxn(() => _isar.workoutSessionLogs.put(session));
   }
 
-  Future<void> saveRestDay() async {
-    if (await hasSessionToday()) {
+  Future<void> saveRestDay({required bool allowMultipleSessionsToday}) async {
+    if (!allowMultipleSessionsToday && await hasSessionToday()) {
       throw StateError('You already logged today. Start again tomorrow.');
     }
 
@@ -193,12 +194,23 @@ class WorkoutLocalDataSource {
     final exerciseIds = <int>[];
 
     for (final seed in seeds) {
-      final existingExercise = await _isar.exerciseDefinitions
-          .filter()
-          .nameEqualTo(seed.name, caseSensitive: false)
-          .findFirst();
+      final existingExercise = await _findSeedExercise(seed);
 
       if (existingExercise != null) {
+        final conflictingArabicExercise = await _isar.exerciseDefinitions
+            .filter()
+            .nameEqualTo(seed.name, caseSensitive: false)
+            .findFirst();
+        if (conflictingArabicExercise != null &&
+            conflictingArabicExercise.id != existingExercise.id) {
+          conflictingArabicExercise.englishName = seed.englishName;
+          conflictingArabicExercise.targetMuscleGroup = seed.targetMuscleGroup;
+          await _isar.exerciseDefinitions.put(conflictingArabicExercise);
+          exerciseIds.add(conflictingArabicExercise.id);
+          continue;
+        }
+
+        existingExercise.name = seed.name;
         existingExercise.englishName = seed.englishName;
         existingExercise.targetMuscleGroup = seed.targetMuscleGroup;
         await _isar.exerciseDefinitions.put(existingExercise);
@@ -215,6 +227,32 @@ class WorkoutLocalDataSource {
     }
 
     return exerciseIds;
+  }
+
+  Future<ExerciseDefinition?> _findSeedExercise(_SeedExercise seed) async {
+    final arabicExercise = await _isar.exerciseDefinitions
+        .filter()
+        .nameEqualTo(seed.name, caseSensitive: false)
+        .findFirst();
+    if (arabicExercise != null) return arabicExercise;
+
+    final englishNameExercise = await _isar.exerciseDefinitions
+        .filter()
+        .nameEqualTo(seed.englishName, caseSensitive: false)
+        .findFirst();
+    if (englishNameExercise != null) return englishNameExercise;
+
+    final exercises = await _isar.exerciseDefinitions.where().findAll();
+    for (final exercise in exercises) {
+      final name = exercise.name.toLowerCase();
+      final englishName = exercise.englishName.toLowerCase();
+      final aliases = seed.aliases.map((alias) => alias.toLowerCase());
+      if (englishName == seed.englishName.toLowerCase() ||
+          aliases.contains(name)) {
+        return exercise;
+      }
+    }
+    return null;
   }
 
   Future<WorkoutSessionLog?> _latestCycleSession() {
@@ -240,54 +278,101 @@ class _SeedExercise {
   final String name;
   final String englishName;
   final String targetMuscleGroup;
+  final List<String> aliases;
 
-  const _SeedExercise(this.name, this.englishName, this.targetMuscleGroup);
+  const _SeedExercise(
+    this.name,
+    this.englishName,
+    this.targetMuscleGroup, [
+    this.aliases = const [],
+  ]);
 }
 
 const List<_SeedExercise> _pushDayExercises = [
-  _SeedExercise('بنش مائل', 'Incline Bench Press', 'Chest'),
-  _SeedExercise('بنش مسطح جهاز', 'Machine Flat Bench Press', 'Chest'),
-  _SeedExercise('تفتيح صدر جهاز', 'Butterfly', 'Chest'),
-  _SeedExercise('رفرفة جانبي بالكابل', 'Cable Lateral Raise', 'Shoulders'),
-  _SeedExercise('ضغط كتف جهاز', 'Shoulder Press Machine', 'Shoulders'),
-  _SeedExercise('ترايسبس ضغط بالكابل', 'Triceps Pushdown', 'Triceps'),
+  _SeedExercise('Incline Bench Press', 'Incline Bench Press', 'Chest', [
+    'بنش مائل',
+  ]),
   _SeedExercise(
-    'ترايسبس فوق الرأس بالكابل',
+    'Machine Flat Bench Press',
+    'Machine Flat Bench Press',
+    'Chest',
+    ['بنش مسطح جهاز'],
+  ),
+  _SeedExercise('Butterfly', 'Butterfly', 'Chest', ['تفتيح صدر جهاز']),
+  _SeedExercise('Cable Lateral Raise', 'Cable Lateral Raise', 'Shoulders', [
+    'رفرفة جانبي بالكابل',
+  ]),
+  _SeedExercise(
+    'Shoulder Press Machine',
+    'Shoulder Press Machine',
+    'Shoulders',
+    ['ضغط كتف جهاز'],
+  ),
+  _SeedExercise('Triceps Pushdown', 'Triceps Pushdown', 'Triceps', [
+    'ترايسبس ضغط بالكابل',
+  ]),
+  _SeedExercise(
+    'Overhead Cable Triceps Extension',
     'Overhead Cable Triceps Extension',
     'Triceps',
+    ['ترايسبس فوق الرأس بالكابل'],
   ),
 ];
 
 const List<_SeedExercise> _pullDayExercises = [
-  _SeedExercise('سحب عالي قبضة واسعة', 'Wide Grip Lat Pulldown', 'Back'),
-  _SeedExercise('سحب تي بار', 'T-Bar Row', 'Back'),
-  _SeedExercise('سحب أرضي بالكابل', 'Seated Cable Row', 'Back'),
-  _SeedExercise('تفتيح كتف خلفي بالكابل', 'Cable Rear Delt Fly', 'Rear Delts'),
-  _SeedExercise('بايسبس كابل', 'Cable Biceps Curl', 'Biceps'),
-  _SeedExercise('هامر كيرل', 'Hammer Curl', 'Biceps'),
+  _SeedExercise('Wide Grip Lat Pulldown', 'Wide Grip Lat Pulldown', 'Back', [
+    'سحب عالي قبضة واسعة',
+  ]),
+  _SeedExercise('T-Bar Row', 'T-Bar Row', 'Back', ['سحب تي بار']),
+  _SeedExercise('Seated Cable Row', 'Seated Cable Row', 'Back', [
+    'سحب أرضي بالكابل',
+  ]),
+  _SeedExercise('Cable Rear Delt Fly', 'Cable Rear Delt Fly', 'Rear Delts', [
+    'تفتيح كتف خلفي بالكابل',
+  ]),
+  _SeedExercise('Cable Biceps Curl', 'Cable Biceps Curl', 'Biceps', [
+    'بايسبس كابل',
+  ]),
+  _SeedExercise('Hammer Curl', 'Hammer Curl', 'Biceps', ['هامر كيرل']),
 ];
 
 const List<_SeedExercise> _legsDayExercises = [
-  _SeedExercise('فرد رجل', 'Leg Extension', 'Quads'),
-  _SeedExercise('ثني رجل', 'Leg Curl', 'Hamstrings'),
-  _SeedExercise('هاك سكوات', 'Hack Squat', 'Quads'),
-  _SeedExercise('سمانة', 'Calf Raise', 'Calves'),
-  _SeedExercise('ضم رجل', 'Hip Adduction Machine', 'Adductors'),
+  _SeedExercise('Leg Extension', 'Leg Extension', 'Quads', ['فرد رجل']),
+  _SeedExercise('Leg Curl', 'Leg Curl', 'Hamstrings', ['ثني رجل']),
+  _SeedExercise('Hack Squat', 'Hack Squat', 'Quads', ['هاك سكوات']),
+  _SeedExercise('Calf Raise', 'Calf Raise', 'Calves', ['سمانة']),
+  _SeedExercise('Hip Adduction Machine', 'Hip Adduction Machine', 'Adductors', [
+    'ضم رجل',
+  ]),
 ];
 
 const List<_SeedExercise> _upperDayExercises = [
-  _SeedExercise('بنش مائل', 'Incline Bench Press', 'Chest'),
-  _SeedExercise('بنش مسطح سميث', 'Smith Machine Flat Bench Press', 'Chest'),
-  _SeedExercise('سحب عالي', 'Lat Pulldown', 'Back'),
-  _SeedExercise('سحب تي بار', 'T-Bar Row', 'Back'),
-  _SeedExercise('رفرفة جانبي دمبل', 'Dumbbell Lateral Raise', 'Shoulders'),
-  _SeedExercise('ضغط كتف', 'Shoulder Press', 'Shoulders'),
-  _SeedExercise('ترايسبس ضغط بالكابل', 'Triceps Pushdown', 'Triceps'),
-  _SeedExercise('بايسبس كيرل', 'Biceps Curl', 'Biceps'),
+  _SeedExercise('Incline Bench Press', 'Incline Bench Press', 'Chest', [
+    'بنش مائل',
+  ]),
+  _SeedExercise(
+    'Smith Machine Flat Bench Press',
+    'Smith Machine Flat Bench Press',
+    'Chest',
+    ['بنش مسطح سميث'],
+  ),
+  _SeedExercise('Lat Pulldown', 'Lat Pulldown', 'Back', ['سحب عالي']),
+  _SeedExercise('T-Bar Row', 'T-Bar Row', 'Back', ['سحب تي بار']),
+  _SeedExercise(
+    'Dumbbell Lateral Raise',
+    'Dumbbell Lateral Raise',
+    'Shoulders',
+    ['رفرفة جانبي دمبل'],
+  ),
+  _SeedExercise('Shoulder Press', 'Shoulder Press', 'Shoulders', ['ضغط كتف']),
+  _SeedExercise('Triceps Pushdown', 'Triceps Pushdown', 'Triceps', [
+    'ترايسبس ضغط بالكابل',
+  ]),
+  _SeedExercise('Biceps Curl', 'Biceps Curl', 'Biceps', ['بايسبس كيرل']),
 ];
 
 const List<_SeedExercise> _cardioDayExercises = [
-  _SeedExercise('جلسة كارديو', 'Cardio Session', 'Cardio'),
+  _SeedExercise('Cardio Session', 'Cardio Session', 'Cardio', ['جلسة كارديو']),
 ];
 
 const Map<String, List<_SeedExercise>> _seedExercisesByRoutine = {

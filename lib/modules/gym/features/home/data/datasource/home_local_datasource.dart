@@ -2,6 +2,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class HomeLocalDataSource {
   static const String _userNameKey = 'user_name';
+  static const String _allowMultipleSessionsTodayKey =
+      'allow_multiple_sessions_today';
 
   final SharedPreferences _preferences;
 
@@ -19,5 +21,13 @@ class HomeLocalDataSource {
 
   Future<void> clearUserName() {
     return _preferences.remove(_userNameKey);
+  }
+
+  bool getAllowMultipleSessionsToday() {
+    return _preferences.getBool(_allowMultipleSessionsTodayKey) ?? false;
+  }
+
+  Future<void> saveAllowMultipleSessionsToday(bool value) {
+    return _preferences.setBool(_allowMultipleSessionsTodayKey, value);
   }
 }

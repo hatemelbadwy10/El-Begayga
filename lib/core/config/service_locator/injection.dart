@@ -18,20 +18,20 @@ Future<void> configureDependencies() async {
   sl.registerLazySingleton<IsarDatabaseService>(IsarDatabaseService.new);
   await sl<IsarDatabaseService>().initialize();
 
-  sl.registerLazySingleton<WorkoutLocalDataSource>(
-    () => WorkoutLocalDataSource(sl<IsarDatabaseService>()),
-  );
-  sl.registerLazySingleton<WorkoutRepository>(
-    () => WorkoutRepository(sl<WorkoutLocalDataSource>()),
-  );
-  await sl<WorkoutRepository>().seedInitialRoutines();
-
   sl.registerLazySingleton<HomeLocalDataSource>(
     () => HomeLocalDataSource(sl<SharedPreferences>()),
   );
   sl.registerLazySingleton<HomeRepository>(
     () => HomeRepository(sl<HomeLocalDataSource>()),
   );
+  sl.registerLazySingleton<WorkoutLocalDataSource>(
+    () => WorkoutLocalDataSource(sl<IsarDatabaseService>()),
+  );
+  sl.registerLazySingleton<WorkoutRepository>(
+    () => WorkoutRepository(sl<WorkoutLocalDataSource>(), sl<HomeRepository>()),
+  );
+  await sl<WorkoutRepository>().seedInitialRoutines();
+
   sl.registerFactory<HomeCubit>(
     () => HomeCubit(sl<HomeRepository>(), sl<WorkoutRepository>()),
   );

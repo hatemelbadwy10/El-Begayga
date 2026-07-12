@@ -1,5 +1,5 @@
 {
-  "app_name": "Gym Cycle",
+  "app_name": "El Begayga",
   "home_greeting": "عامل ايه يا {name}؟",
   "home_subtitle": "جاهز نكمل الدورة ونثبت المستوى؟",
   "home_title": "التمرين الجاي",
@@ -50,6 +50,9 @@
   "back_home": "الرجوع للرئيسية",
   "name": "الاسم",
   "edit_name_subtitle": "غير الاسم اللي بيظهر في الرئيسية",
+  "test_mode": "وضع الاختبار",
+  "allow_multiple_sessions_today": "اسمح بأكتر من جلسة في نفس اليوم",
+  "allow_multiple_sessions_today_subtitle": "استخدمه بس وانت بتجرب كل التمارين في يوم واحد.",
   "save_name": "حفظ الاسم",
   "language": "اللغة",
   "arabic_egyptian": "العربية المصرية",

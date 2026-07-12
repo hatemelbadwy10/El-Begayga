@@ -1,5 +1,5 @@
 {
-  "app_name": "Gym Cycle",
+  "app_name": "El Begayga",
   "home_greeting": "How are you, {name}?",
   "home_subtitle": "Ready to continue the cycle and keep progressing?",
   "home_title": "Next workout",
@@ -50,6 +50,9 @@
   "back_home": "Back home",
   "name": "Name",
   "edit_name_subtitle": "Change the name shown on the home screen",
+  "test_mode": "Test mode",
+  "allow_multiple_sessions_today": "Allow multiple sessions today",
+  "allow_multiple_sessions_today_subtitle": "Use this only while testing all workouts in one day.",
   "save_name": "Save name",
   "language": "Language",
   "arabic_egyptian": "Egyptian Arabic",

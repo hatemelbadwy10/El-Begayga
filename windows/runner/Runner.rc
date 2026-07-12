@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.hatemelbadwy" "\0"
-            VALUE "FileDescription", "gym_cycle" "\0"
+            VALUE "FileDescription", "El Begayga" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "gym_cycle" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.hatemelbadwy. All rights reserved." "\0"
             VALUE "OriginalFilename", "gym_cycle.exe" "\0"
-            VALUE "ProductName", "gym_cycle" "\0"
+            VALUE "ProductName", "El Begayga" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

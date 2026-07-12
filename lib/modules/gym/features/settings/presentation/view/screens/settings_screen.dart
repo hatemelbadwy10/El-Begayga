@@ -16,6 +16,7 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   late final TextEditingController _nameController;
+  late bool _allowMultipleSessionsToday;
 
   @override
   void initState() {
@@ -23,6 +24,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _nameController = TextEditingController(
       text: sl<HomeRepository>().getUserName() ?? '',
     );
+    _allowMultipleSessionsToday = sl<HomeRepository>()
+        .getAllowMultipleSessionsToday();
   }
 
   @override
@@ -86,6 +89,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 12),
           _SettingsCard(
+            title: 'test_mode'.tr(),
+            subtitle: 'allow_multiple_sessions_today_subtitle'.tr(),
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text('allow_multiple_sessions_today'.tr()),
+              value: _allowMultipleSessionsToday,
+              onChanged: _saveAllowMultipleSessionsToday,
+            ),
+          ),
+          const SizedBox(height: 12),
+          _SettingsCard(
             title: 'weight_unit'.tr(),
             subtitle: 'kg_first_version'.tr(),
             child: const SizedBox.shrink(),
@@ -143,6 +157,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await sl<WorkoutRepository>().seedInitialRoutines();
     if (!mounted) return;
     AppRoutes.home.go();
+  }
+
+  Future<void> _saveAllowMultipleSessionsToday(bool value) async {
+    await sl<HomeRepository>().saveAllowMultipleSessionsToday(value);
+    if (!mounted) return;
+    setState(() => _allowMultipleSessionsToday = value);
   }
 }
 

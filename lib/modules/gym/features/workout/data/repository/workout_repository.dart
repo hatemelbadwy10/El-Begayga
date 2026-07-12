@@ -1,16 +1,24 @@
 import '../datasource/workout_local_datasource.dart';
 import '../model/workout_schema.dart';
+import '../../../home/data/repository/home_repository.dart';
 
 class WorkoutRepository {
   final WorkoutLocalDataSource _localDataSource;
+  final HomeRepository _homeRepository;
 
-  WorkoutRepository(this._localDataSource);
+  WorkoutRepository(this._localDataSource, this._homeRepository);
 
   Future<void> seedInitialRoutines() => _localDataSource.seedInitialRoutines();
 
   Future<String> getNextRoutineName() => _localDataSource.getNextRoutineName();
 
-  Future<bool> hasSessionToday() => _localDataSource.hasSessionToday();
+  bool get allowMultipleSessionsToday =>
+      _homeRepository.getAllowMultipleSessionsToday();
+
+  Future<bool> hasSessionToday() async {
+    if (allowMultipleSessionsToday) return false;
+    return _localDataSource.hasSessionToday();
+  }
 
   Future<WorkoutSessionLog?> getLastSession() =>
       _localDataSource.getLastSession();
@@ -22,10 +30,15 @@ class WorkoutRepository {
     return _localDataSource.saveCompletedRoutine(
       routineName: routineName,
       exercises: exercises,
+      allowMultipleSessionsToday: allowMultipleSessionsToday,
     );
   }
 
-  Future<void> saveRestDay() => _localDataSource.saveRestDay();
+  Future<void> saveRestDay() {
+    return _localDataSource.saveRestDay(
+      allowMultipleSessionsToday: allowMultipleSessionsToday,
+    );
+  }
 
   Future<List<ExerciseDefinition>> getRoutineExercises(String routineName) {
     return _localDataSource.getRoutineExercises(routineName);
