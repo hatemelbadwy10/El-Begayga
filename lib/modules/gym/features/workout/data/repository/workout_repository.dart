@@ -1,0 +1,51 @@
+import '../datasource/workout_local_datasource.dart';
+import '../model/workout_schema.dart';
+
+class WorkoutRepository {
+  final WorkoutLocalDataSource _localDataSource;
+
+  WorkoutRepository(this._localDataSource);
+
+  Future<void> seedInitialRoutines() => _localDataSource.seedInitialRoutines();
+
+  Future<String> getNextRoutineName() => _localDataSource.getNextRoutineName();
+
+  Future<bool> hasSessionToday() => _localDataSource.hasSessionToday();
+
+  Future<WorkoutSessionLog?> getLastSession() =>
+      _localDataSource.getLastSession();
+
+  Future<void> saveCompletedRoutine({
+    required String routineName,
+    required List<ExerciseLog> exercises,
+  }) {
+    return _localDataSource.saveCompletedRoutine(
+      routineName: routineName,
+      exercises: exercises,
+    );
+  }
+
+  Future<void> saveRestDay() => _localDataSource.saveRestDay();
+
+  Future<List<ExerciseDefinition>> getRoutineExercises(String routineName) {
+    return _localDataSource.getRoutineExercises(routineName);
+  }
+
+  Future<List<WorkoutSessionLog>> getWorkoutSessions() {
+    return _localDataSource.getWorkoutSessions();
+  }
+
+  Future<List<ExerciseLogHistoryEntry>> getExerciseHistory(
+    String exerciseName,
+  ) {
+    return _localDataSource.getExerciseHistory(exerciseName);
+  }
+
+  Future<List<int>> getRoutineExerciseSetCounts(String routineName) {
+    return _localDataSource.getRoutineExerciseSetCounts(routineName);
+  }
+
+  Future<List<bool>> getRoutineExerciseSetsToFailure(String routineName) {
+    return _localDataSource.getRoutineExerciseSetsToFailure(routineName);
+  }
+}

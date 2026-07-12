@@ -1,0 +1,54 @@
+part of 'home_cubit.dart';
+
+enum HomeStatus { initial, ready }
+
+class HomeState extends Equatable {
+  final HomeStatus status;
+  final String? userName;
+  final bool needsName;
+  final String nameError;
+  final String nextRoutineName;
+  final bool hasSessionToday;
+  final String? todaySessionName;
+
+  const HomeState({
+    this.status = HomeStatus.initial,
+    this.userName,
+    this.needsName = false,
+    this.nameError = '',
+    this.nextRoutineName = 'Push Day',
+    this.hasSessionToday = false,
+    this.todaySessionName,
+  });
+
+  HomeState copyWith({
+    HomeStatus? status,
+    String? userName,
+    bool? needsName,
+    String? nameError,
+    String? nextRoutineName,
+    bool? hasSessionToday,
+    String? todaySessionName,
+  }) {
+    return HomeState(
+      status: status ?? this.status,
+      userName: userName ?? this.userName,
+      needsName: needsName ?? this.needsName,
+      nameError: nameError ?? this.nameError,
+      nextRoutineName: nextRoutineName ?? this.nextRoutineName,
+      hasSessionToday: hasSessionToday ?? this.hasSessionToday,
+      todaySessionName: todaySessionName ?? this.todaySessionName,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    status,
+    userName,
+    needsName,
+    nameError,
+    nextRoutineName,
+    hasSessionToday,
+    todaySessionName,
+  ];
+}

@@ -1,0 +1,185 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:gym_cycle/core/config/router/app_route.dart';
+import 'package:gym_cycle/core/config/router/route_manager.dart';
+import 'package:gym_cycle/core/config/service_locator/injection.dart';
+import 'package:gym_cycle/core/data/database/isar_database_service.dart';
+import 'package:gym_cycle/modules/gym/features/home/data/repository/home_repository.dart';
+import 'package:gym_cycle/modules/gym/features/workout/data/repository/workout_repository.dart';
+
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  late final TextEditingController _nameController;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(
+      text: sl<HomeRepository>().getUserName() ?? '',
+    );
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isArabic = context.locale.languageCode == 'ar';
+
+    return Scaffold(
+      appBar: AppBar(title: Text('settings'.tr())),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          _SettingsCard(
+            title: 'name'.tr(),
+            subtitle: 'edit_name_subtitle'.tr(),
+            child: Column(
+              children: [
+                TextField(
+                  controller: _nameController,
+                  decoration: InputDecoration(labelText: 'your_name'.tr()),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: _saveName,
+                    icon: const Icon(Icons.save_rounded),
+                    label: Text('save_name'.tr()),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          _SettingsCard(
+            title: 'language'.tr(),
+            subtitle: isArabic ? 'arabic_egyptian'.tr() : 'English',
+            child: Row(
+              children: [
+                Expanded(
+                  child: FilledButton.tonal(
+                    onPressed: () =>
+                        context.setLocale(const Locale('ar', 'EG')),
+                    child: Text('arabic'.tr()),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => context.setLocale(const Locale('en')),
+                    child: const Text('English'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          _SettingsCard(
+            title: 'weight_unit'.tr(),
+            subtitle: 'kg_first_version'.tr(),
+            child: const SizedBox.shrink(),
+          ),
+          const SizedBox(height: 12),
+          _SettingsCard(
+            title: 'reset'.tr(),
+            subtitle: 'reset_subtitle'.tr(),
+            child: SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: _confirmReset,
+                icon: const Icon(Icons.delete_outline_rounded),
+                label: Text('delete_all_data'.tr()),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _saveName() async {
+    final name = _nameController.text.trim();
+    if (name.isEmpty) return;
+    await sl<HomeRepository>().saveUserName(name);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text('name_saved'.tr())));
+  }
+
+  Future<void> _confirmReset() async {
+    final shouldReset = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('reset_title'.tr()),
+        content: Text('reset_message'.tr()),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text('cancel'.tr()),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text('delete'.tr()),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldReset != true) return;
+    await sl<HomeRepository>().clearUserName();
+    await sl<IsarDatabaseService>().clearAll();
+    await sl<WorkoutRepository>().seedInitialRoutines();
+    if (!mounted) return;
+    AppRoutes.home.go();
+  }
+}
+
+class _SettingsCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final Widget child;
+
+  const _SettingsCard({
+    required this.title,
+    required this.subtitle,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xFF111827),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFF263241)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 6),
+          Text(subtitle, style: const TextStyle(color: Color(0xFF94A3B8))),
+          if (child is! SizedBox) ...[const SizedBox(height: 14), child],
+        ],
+      ),
+    );
+  }
+}
