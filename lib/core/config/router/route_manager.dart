@@ -23,7 +23,7 @@ abstract class BaseRouter {
       routes: List<RouteBase>.unmodifiable(routes),
       debugLogDiagnostics: true,
       navigatorKey: rootNavigatorKey,
-      initialLocation: AppRoutes.home.path,
+      initialLocation: AppRoutes.splash.path,
     );
   }
 

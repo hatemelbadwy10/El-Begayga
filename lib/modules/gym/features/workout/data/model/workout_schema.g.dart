@@ -2803,6 +2803,1391 @@ extension WorkoutSessionLogQueryProperty
   }
 }
 
+// coverage:ignore-file
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+
+extension GetActiveWorkoutDraftCollection on Isar {
+  IsarCollection<ActiveWorkoutDraft> get activeWorkoutDrafts =>
+      this.collection();
+}
+
+const ActiveWorkoutDraftSchema = CollectionSchema(
+  name: r'ActiveWorkoutDraft',
+  id: 7763619318238403177,
+  properties: {
+    r'cardioCalories': PropertySchema(
+      id: 0,
+      name: r'cardioCalories',
+      type: IsarType.long,
+    ),
+    r'cardioDistanceKm': PropertySchema(
+      id: 1,
+      name: r'cardioDistanceKm',
+      type: IsarType.double,
+    ),
+    r'cardioDurationMinutes': PropertySchema(
+      id: 2,
+      name: r'cardioDurationMinutes',
+      type: IsarType.long,
+    ),
+    r'cardioNotes': PropertySchema(
+      id: 3,
+      name: r'cardioNotes',
+      type: IsarType.string,
+    ),
+    r'routineName': PropertySchema(
+      id: 4,
+      name: r'routineName',
+      type: IsarType.string,
+    ),
+    r'sets': PropertySchema(
+      id: 5,
+      name: r'sets',
+      type: IsarType.objectList,
+      target: r'ActiveWorkoutSetDraft',
+    ),
+    r'updatedAt': PropertySchema(
+      id: 6,
+      name: r'updatedAt',
+      type: IsarType.dateTime,
+    ),
+  },
+  estimateSize: _activeWorkoutDraftEstimateSize,
+  serialize: _activeWorkoutDraftSerialize,
+  deserialize: _activeWorkoutDraftDeserialize,
+  deserializeProp: _activeWorkoutDraftDeserializeProp,
+  idName: r'id',
+  indexes: {
+    r'routineName': IndexSchema(
+      id: -5201017639938614206,
+      name: r'routineName',
+      unique: true,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'routineName',
+          type: IndexType.hash,
+          caseSensitive: false,
+        ),
+      ],
+    ),
+  },
+  links: {},
+  embeddedSchemas: {r'ActiveWorkoutSetDraft': ActiveWorkoutSetDraftSchema},
+  getId: _activeWorkoutDraftGetId,
+  getLinks: _activeWorkoutDraftGetLinks,
+  attach: _activeWorkoutDraftAttach,
+  version: '3.1.0+1',
+);
+
+int _activeWorkoutDraftEstimateSize(
+  ActiveWorkoutDraft object,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  var bytesCount = offsets.last;
+  bytesCount += 3 + object.cardioNotes.length * 3;
+  bytesCount += 3 + object.routineName.length * 3;
+  bytesCount += 3 + object.sets.length * 3;
+  {
+    final offsets = allOffsets[ActiveWorkoutSetDraft]!;
+    for (var i = 0; i < object.sets.length; i++) {
+      final value = object.sets[i];
+      bytesCount += ActiveWorkoutSetDraftSchema.estimateSize(
+        value,
+        offsets,
+        allOffsets,
+      );
+    }
+  }
+  return bytesCount;
+}
+
+void _activeWorkoutDraftSerialize(
+  ActiveWorkoutDraft object,
+  IsarWriter writer,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  writer.writeLong(offsets[0], object.cardioCalories);
+  writer.writeDouble(offsets[1], object.cardioDistanceKm);
+  writer.writeLong(offsets[2], object.cardioDurationMinutes);
+  writer.writeString(offsets[3], object.cardioNotes);
+  writer.writeString(offsets[4], object.routineName);
+  writer.writeObjectList<ActiveWorkoutSetDraft>(
+    offsets[5],
+    allOffsets,
+    ActiveWorkoutSetDraftSchema.serialize,
+    object.sets,
+  );
+  writer.writeDateTime(offsets[6], object.updatedAt);
+}
+
+ActiveWorkoutDraft _activeWorkoutDraftDeserialize(
+  Id id,
+  IsarReader reader,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  final object = ActiveWorkoutDraft();
+  object.cardioCalories = reader.readLongOrNull(offsets[0]);
+  object.cardioDistanceKm = reader.readDoubleOrNull(offsets[1]);
+  object.cardioDurationMinutes = reader.readLongOrNull(offsets[2]);
+  object.cardioNotes = reader.readString(offsets[3]);
+  object.id = id;
+  object.routineName = reader.readString(offsets[4]);
+  object.sets =
+      reader.readObjectList<ActiveWorkoutSetDraft>(
+        offsets[5],
+        ActiveWorkoutSetDraftSchema.deserialize,
+        allOffsets,
+        ActiveWorkoutSetDraft(),
+      ) ??
+      [];
+  object.updatedAt = reader.readDateTime(offsets[6]);
+  return object;
+}
+
+P _activeWorkoutDraftDeserializeProp<P>(
+  IsarReader reader,
+  int propertyId,
+  int offset,
+  Map<Type, List<int>> allOffsets,
+) {
+  switch (propertyId) {
+    case 0:
+      return (reader.readLongOrNull(offset)) as P;
+    case 1:
+      return (reader.readDoubleOrNull(offset)) as P;
+    case 2:
+      return (reader.readLongOrNull(offset)) as P;
+    case 3:
+      return (reader.readString(offset)) as P;
+    case 4:
+      return (reader.readString(offset)) as P;
+    case 5:
+      return (reader.readObjectList<ActiveWorkoutSetDraft>(
+                offset,
+                ActiveWorkoutSetDraftSchema.deserialize,
+                allOffsets,
+                ActiveWorkoutSetDraft(),
+              ) ??
+              [])
+          as P;
+    case 6:
+      return (reader.readDateTime(offset)) as P;
+    default:
+      throw IsarError('Unknown property with id $propertyId');
+  }
+}
+
+Id _activeWorkoutDraftGetId(ActiveWorkoutDraft object) {
+  return object.id;
+}
+
+List<IsarLinkBase<dynamic>> _activeWorkoutDraftGetLinks(
+  ActiveWorkoutDraft object,
+) {
+  return [];
+}
+
+void _activeWorkoutDraftAttach(
+  IsarCollection<dynamic> col,
+  Id id,
+  ActiveWorkoutDraft object,
+) {
+  object.id = id;
+}
+
+extension ActiveWorkoutDraftByIndex on IsarCollection<ActiveWorkoutDraft> {
+  Future<ActiveWorkoutDraft?> getByRoutineName(String routineName) {
+    return getByIndex(r'routineName', [routineName]);
+  }
+
+  ActiveWorkoutDraft? getByRoutineNameSync(String routineName) {
+    return getByIndexSync(r'routineName', [routineName]);
+  }
+
+  Future<bool> deleteByRoutineName(String routineName) {
+    return deleteByIndex(r'routineName', [routineName]);
+  }
+
+  bool deleteByRoutineNameSync(String routineName) {
+    return deleteByIndexSync(r'routineName', [routineName]);
+  }
+
+  Future<List<ActiveWorkoutDraft?>> getAllByRoutineName(
+    List<String> routineNameValues,
+  ) {
+    final values = routineNameValues.map((e) => [e]).toList();
+    return getAllByIndex(r'routineName', values);
+  }
+
+  List<ActiveWorkoutDraft?> getAllByRoutineNameSync(
+    List<String> routineNameValues,
+  ) {
+    final values = routineNameValues.map((e) => [e]).toList();
+    return getAllByIndexSync(r'routineName', values);
+  }
+
+  Future<int> deleteAllByRoutineName(List<String> routineNameValues) {
+    final values = routineNameValues.map((e) => [e]).toList();
+    return deleteAllByIndex(r'routineName', values);
+  }
+
+  int deleteAllByRoutineNameSync(List<String> routineNameValues) {
+    final values = routineNameValues.map((e) => [e]).toList();
+    return deleteAllByIndexSync(r'routineName', values);
+  }
+
+  Future<Id> putByRoutineName(ActiveWorkoutDraft object) {
+    return putByIndex(r'routineName', object);
+  }
+
+  Id putByRoutineNameSync(ActiveWorkoutDraft object, {bool saveLinks = true}) {
+    return putByIndexSync(r'routineName', object, saveLinks: saveLinks);
+  }
+
+  Future<List<Id>> putAllByRoutineName(List<ActiveWorkoutDraft> objects) {
+    return putAllByIndex(r'routineName', objects);
+  }
+
+  List<Id> putAllByRoutineNameSync(
+    List<ActiveWorkoutDraft> objects, {
+    bool saveLinks = true,
+  }) {
+    return putAllByIndexSync(r'routineName', objects, saveLinks: saveLinks);
+  }
+}
+
+extension ActiveWorkoutDraftQueryWhereSort
+    on QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QWhere> {
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterWhere> anyId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(const IdWhereClause.any());
+    });
+  }
+}
+
+extension ActiveWorkoutDraftQueryWhere
+    on QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QWhereClause> {
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterWhereClause>
+  idEqualTo(Id id) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterWhereClause>
+  idNotEqualTo(Id id) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IdWhereClause.lessThan(upper: id, includeUpper: false),
+            )
+            .addWhereClause(
+              IdWhereClause.greaterThan(lower: id, includeLower: false),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IdWhereClause.greaterThan(lower: id, includeLower: false),
+            )
+            .addWhereClause(
+              IdWhereClause.lessThan(upper: id, includeUpper: false),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterWhereClause>
+  idGreaterThan(Id id, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IdWhereClause.greaterThan(lower: id, includeLower: include),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterWhereClause>
+  idLessThan(Id id, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IdWhereClause.lessThan(upper: id, includeUpper: include),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterWhereClause>
+  idBetween(
+    Id lowerId,
+    Id upperId, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IdWhereClause.between(
+          lower: lowerId,
+          includeLower: includeLower,
+          upper: upperId,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterWhereClause>
+  routineNameEqualTo(String routineName) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(
+          indexName: r'routineName',
+          value: [routineName],
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterWhereClause>
+  routineNameNotEqualTo(String routineName) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'routineName',
+                lower: [],
+                upper: [routineName],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'routineName',
+                lower: [routineName],
+                includeLower: false,
+                upper: [],
+              ),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'routineName',
+                lower: [routineName],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'routineName',
+                lower: [],
+                upper: [routineName],
+                includeUpper: false,
+              ),
+            );
+      }
+    });
+  }
+}
+
+extension ActiveWorkoutDraftQueryFilter
+    on QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QFilterCondition> {
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioCaloriesIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'cardioCalories'),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioCaloriesIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'cardioCalories'),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioCaloriesEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'cardioCalories', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioCaloriesGreaterThan(int? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'cardioCalories',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioCaloriesLessThan(int? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'cardioCalories',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioCaloriesBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'cardioCalories',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioDistanceKmIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'cardioDistanceKm'),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioDistanceKmIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'cardioDistanceKm'),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioDistanceKmEqualTo(double? value, {double epsilon = Query.epsilon}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'cardioDistanceKm',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioDistanceKmGreaterThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'cardioDistanceKm',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioDistanceKmLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'cardioDistanceKm',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioDistanceKmBetween(
+    double? lower,
+    double? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'cardioDistanceKm',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioDurationMinutesIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'cardioDurationMinutes'),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioDurationMinutesIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'cardioDurationMinutes'),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioDurationMinutesEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'cardioDurationMinutes',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioDurationMinutesGreaterThan(int? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'cardioDurationMinutes',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioDurationMinutesLessThan(int? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'cardioDurationMinutes',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioDurationMinutesBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'cardioDurationMinutes',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioNotesEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'cardioNotes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioNotesGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'cardioNotes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioNotesLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'cardioNotes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioNotesBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'cardioNotes',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioNotesStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'cardioNotes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioNotesEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'cardioNotes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioNotesContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'cardioNotes',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioNotesMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'cardioNotes',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioNotesIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'cardioNotes', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  cardioNotesIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'cardioNotes', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  idEqualTo(Id value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'id', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  idGreaterThan(Id value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  idLessThan(Id value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'id',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  idBetween(
+    Id lower,
+    Id upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  routineNameEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'routineName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  routineNameGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'routineName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  routineNameLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'routineName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  routineNameBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'routineName',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  routineNameStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'routineName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  routineNameEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'routineName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  routineNameContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'routineName',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  routineNameMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'routineName',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  routineNameIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'routineName', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  routineNameIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'routineName', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  setsLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'sets', length, true, length, true);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  setsIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'sets', 0, true, 0, true);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  setsIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'sets', 0, false, 999999, true);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  setsLengthLessThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'sets', 0, true, length, include);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  setsLengthGreaterThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(r'sets', length, include, 999999, true);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  setsLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'sets',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  updatedAtEqualTo(DateTime value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'updatedAt', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  updatedAtGreaterThan(DateTime value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'updatedAt',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  updatedAtLessThan(DateTime value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'updatedAt',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  updatedAtBetween(
+    DateTime lower,
+    DateTime upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'updatedAt',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+}
+
+extension ActiveWorkoutDraftQueryObject
+    on QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QFilterCondition> {
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterFilterCondition>
+  setsElement(FilterQuery<ActiveWorkoutSetDraft> q) {
+    return QueryBuilder.apply(this, (query) {
+      return query.object(q, r'sets');
+    });
+  }
+}
+
+extension ActiveWorkoutDraftQueryLinks
+    on QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QFilterCondition> {}
+
+extension ActiveWorkoutDraftQuerySortBy
+    on QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QSortBy> {
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  sortByCardioCalories() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cardioCalories', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  sortByCardioCaloriesDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cardioCalories', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  sortByCardioDistanceKm() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cardioDistanceKm', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  sortByCardioDistanceKmDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cardioDistanceKm', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  sortByCardioDurationMinutes() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cardioDurationMinutes', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  sortByCardioDurationMinutesDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cardioDurationMinutes', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  sortByCardioNotes() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cardioNotes', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  sortByCardioNotesDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cardioNotes', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  sortByRoutineName() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'routineName', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  sortByRoutineNameDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'routineName', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  sortByUpdatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'updatedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  sortByUpdatedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'updatedAt', Sort.desc);
+    });
+  }
+}
+
+extension ActiveWorkoutDraftQuerySortThenBy
+    on QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QSortThenBy> {
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  thenByCardioCalories() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cardioCalories', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  thenByCardioCaloriesDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cardioCalories', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  thenByCardioDistanceKm() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cardioDistanceKm', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  thenByCardioDistanceKmDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cardioDistanceKm', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  thenByCardioDurationMinutes() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cardioDurationMinutes', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  thenByCardioDurationMinutesDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cardioDurationMinutes', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  thenByCardioNotes() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cardioNotes', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  thenByCardioNotesDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cardioNotes', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  thenById() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  thenByIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  thenByRoutineName() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'routineName', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  thenByRoutineNameDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'routineName', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  thenByUpdatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'updatedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QAfterSortBy>
+  thenByUpdatedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'updatedAt', Sort.desc);
+    });
+  }
+}
+
+extension ActiveWorkoutDraftQueryWhereDistinct
+    on QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QDistinct> {
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QDistinct>
+  distinctByCardioCalories() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'cardioCalories');
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QDistinct>
+  distinctByCardioDistanceKm() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'cardioDistanceKm');
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QDistinct>
+  distinctByCardioDurationMinutes() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'cardioDurationMinutes');
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QDistinct>
+  distinctByCardioNotes({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'cardioNotes', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QDistinct>
+  distinctByRoutineName({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'routineName', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QDistinct>
+  distinctByUpdatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'updatedAt');
+    });
+  }
+}
+
+extension ActiveWorkoutDraftQueryProperty
+    on QueryBuilder<ActiveWorkoutDraft, ActiveWorkoutDraft, QQueryProperty> {
+  QueryBuilder<ActiveWorkoutDraft, int, QQueryOperations> idProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'id');
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, int?, QQueryOperations>
+  cardioCaloriesProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'cardioCalories');
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, double?, QQueryOperations>
+  cardioDistanceKmProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'cardioDistanceKm');
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, int?, QQueryOperations>
+  cardioDurationMinutesProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'cardioDurationMinutes');
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, String, QQueryOperations>
+  cardioNotesProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'cardioNotes');
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, String, QQueryOperations>
+  routineNameProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'routineName');
+    });
+  }
+
+  QueryBuilder<
+    ActiveWorkoutDraft,
+    List<ActiveWorkoutSetDraft>,
+    QQueryOperations
+  >
+  setsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'sets');
+    });
+  }
+
+  QueryBuilder<ActiveWorkoutDraft, DateTime, QQueryOperations>
+  updatedAtProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'updatedAt');
+    });
+  }
+}
+
 // **************************************************************************
 // IsarEmbeddedGenerator
 // **************************************************************************
@@ -3831,6 +5216,481 @@ extension ExerciseLogQueryObject
     });
   }
 }
+
+// coverage:ignore-file
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+
+const ActiveWorkoutSetDraftSchema = Schema(
+  name: r'ActiveWorkoutSetDraft',
+  id: 2701956020205657796,
+  properties: {
+    r'exerciseIndex': PropertySchema(
+      id: 0,
+      name: r'exerciseIndex',
+      type: IsarType.long,
+    ),
+    r'isCompleted': PropertySchema(
+      id: 1,
+      name: r'isCompleted',
+      type: IsarType.bool,
+    ),
+    r'reps': PropertySchema(id: 2, name: r'reps', type: IsarType.long),
+    r'setNumber': PropertySchema(
+      id: 3,
+      name: r'setNumber',
+      type: IsarType.long,
+    ),
+    r'weightKg': PropertySchema(
+      id: 4,
+      name: r'weightKg',
+      type: IsarType.double,
+    ),
+  },
+  estimateSize: _activeWorkoutSetDraftEstimateSize,
+  serialize: _activeWorkoutSetDraftSerialize,
+  deserialize: _activeWorkoutSetDraftDeserialize,
+  deserializeProp: _activeWorkoutSetDraftDeserializeProp,
+);
+
+int _activeWorkoutSetDraftEstimateSize(
+  ActiveWorkoutSetDraft object,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  var bytesCount = offsets.last;
+  return bytesCount;
+}
+
+void _activeWorkoutSetDraftSerialize(
+  ActiveWorkoutSetDraft object,
+  IsarWriter writer,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  writer.writeLong(offsets[0], object.exerciseIndex);
+  writer.writeBool(offsets[1], object.isCompleted);
+  writer.writeLong(offsets[2], object.reps);
+  writer.writeLong(offsets[3], object.setNumber);
+  writer.writeDouble(offsets[4], object.weightKg);
+}
+
+ActiveWorkoutSetDraft _activeWorkoutSetDraftDeserialize(
+  Id id,
+  IsarReader reader,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  final object = ActiveWorkoutSetDraft();
+  object.exerciseIndex = reader.readLong(offsets[0]);
+  object.isCompleted = reader.readBool(offsets[1]);
+  object.reps = reader.readLongOrNull(offsets[2]);
+  object.setNumber = reader.readLong(offsets[3]);
+  object.weightKg = reader.readDoubleOrNull(offsets[4]);
+  return object;
+}
+
+P _activeWorkoutSetDraftDeserializeProp<P>(
+  IsarReader reader,
+  int propertyId,
+  int offset,
+  Map<Type, List<int>> allOffsets,
+) {
+  switch (propertyId) {
+    case 0:
+      return (reader.readLong(offset)) as P;
+    case 1:
+      return (reader.readBool(offset)) as P;
+    case 2:
+      return (reader.readLongOrNull(offset)) as P;
+    case 3:
+      return (reader.readLong(offset)) as P;
+    case 4:
+      return (reader.readDoubleOrNull(offset)) as P;
+    default:
+      throw IsarError('Unknown property with id $propertyId');
+  }
+}
+
+extension ActiveWorkoutSetDraftQueryFilter
+    on
+        QueryBuilder<
+          ActiveWorkoutSetDraft,
+          ActiveWorkoutSetDraft,
+          QFilterCondition
+        > {
+  QueryBuilder<
+    ActiveWorkoutSetDraft,
+    ActiveWorkoutSetDraft,
+    QAfterFilterCondition
+  >
+  exerciseIndexEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'exerciseIndex', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ActiveWorkoutSetDraft,
+    ActiveWorkoutSetDraft,
+    QAfterFilterCondition
+  >
+  exerciseIndexGreaterThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'exerciseIndex',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ActiveWorkoutSetDraft,
+    ActiveWorkoutSetDraft,
+    QAfterFilterCondition
+  >
+  exerciseIndexLessThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'exerciseIndex',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ActiveWorkoutSetDraft,
+    ActiveWorkoutSetDraft,
+    QAfterFilterCondition
+  >
+  exerciseIndexBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'exerciseIndex',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ActiveWorkoutSetDraft,
+    ActiveWorkoutSetDraft,
+    QAfterFilterCondition
+  >
+  isCompletedEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'isCompleted', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ActiveWorkoutSetDraft,
+    ActiveWorkoutSetDraft,
+    QAfterFilterCondition
+  >
+  repsIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'reps'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ActiveWorkoutSetDraft,
+    ActiveWorkoutSetDraft,
+    QAfterFilterCondition
+  >
+  repsIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'reps'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ActiveWorkoutSetDraft,
+    ActiveWorkoutSetDraft,
+    QAfterFilterCondition
+  >
+  repsEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'reps', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ActiveWorkoutSetDraft,
+    ActiveWorkoutSetDraft,
+    QAfterFilterCondition
+  >
+  repsGreaterThan(int? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'reps',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ActiveWorkoutSetDraft,
+    ActiveWorkoutSetDraft,
+    QAfterFilterCondition
+  >
+  repsLessThan(int? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'reps',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ActiveWorkoutSetDraft,
+    ActiveWorkoutSetDraft,
+    QAfterFilterCondition
+  >
+  repsBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'reps',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ActiveWorkoutSetDraft,
+    ActiveWorkoutSetDraft,
+    QAfterFilterCondition
+  >
+  setNumberEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'setNumber', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ActiveWorkoutSetDraft,
+    ActiveWorkoutSetDraft,
+    QAfterFilterCondition
+  >
+  setNumberGreaterThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'setNumber',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ActiveWorkoutSetDraft,
+    ActiveWorkoutSetDraft,
+    QAfterFilterCondition
+  >
+  setNumberLessThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'setNumber',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ActiveWorkoutSetDraft,
+    ActiveWorkoutSetDraft,
+    QAfterFilterCondition
+  >
+  setNumberBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'setNumber',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ActiveWorkoutSetDraft,
+    ActiveWorkoutSetDraft,
+    QAfterFilterCondition
+  >
+  weightKgIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'weightKg'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ActiveWorkoutSetDraft,
+    ActiveWorkoutSetDraft,
+    QAfterFilterCondition
+  >
+  weightKgIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'weightKg'),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ActiveWorkoutSetDraft,
+    ActiveWorkoutSetDraft,
+    QAfterFilterCondition
+  >
+  weightKgEqualTo(double? value, {double epsilon = Query.epsilon}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'weightKg',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ActiveWorkoutSetDraft,
+    ActiveWorkoutSetDraft,
+    QAfterFilterCondition
+  >
+  weightKgGreaterThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'weightKg',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ActiveWorkoutSetDraft,
+    ActiveWorkoutSetDraft,
+    QAfterFilterCondition
+  >
+  weightKgLessThan(
+    double? value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'weightKg',
+          value: value,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    ActiveWorkoutSetDraft,
+    ActiveWorkoutSetDraft,
+    QAfterFilterCondition
+  >
+  weightKgBetween(
+    double? lower,
+    double? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'weightKg',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+}
+
+extension ActiveWorkoutSetDraftQueryObject
+    on
+        QueryBuilder<
+          ActiveWorkoutSetDraft,
+          ActiveWorkoutSetDraft,
+          QFilterCondition
+        > {}
 
 // coverage:ignore-file
 // ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types

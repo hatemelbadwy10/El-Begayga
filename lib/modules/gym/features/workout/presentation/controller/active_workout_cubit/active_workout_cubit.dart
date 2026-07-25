@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../../../../core/notifications/local_notification_service.dart';
 import '../../../data/datasource/workout_local_datasource.dart';
 import '../../../data/model/workout_schema.dart';
 import '../../../data/repository/workout_repository.dart';
@@ -10,8 +13,17 @@ part 'active_workout_state.dart';
 
 class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
   final WorkoutRepository _repository;
+  final LocalNotificationService? _notificationService;
+  Future<void> _draftWrite = Future.value();
 
-  ActiveWorkoutCubit(this._repository) : super(const ActiveWorkoutState());
+  ActiveWorkoutCubit(this._repository, [this._notificationService])
+    : super(const ActiveWorkoutState());
+
+  @override
+  Future<void> close() async {
+    await _waitForDraftWrite();
+    return super.close();
+  }
 
   Future<void> loadRoutine(String routineName) async {
     emit(state.copyWith(status: ActiveWorkoutStatus.loading));
@@ -34,6 +46,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
           .getRoutineExerciseSetsToFailure(routineName);
       final previousStats = <String, String>{};
       final exerciseHistory = <String, List<String>>{};
+      final draft = await _repository.getActiveWorkoutDraft(routineName);
 
       for (final exercise in exercises) {
         var historyEntries = await _repository.getExerciseHistory(
@@ -60,6 +73,9 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
           exerciseSetsToFailure: exerciseSetsToFailure,
           previousStats: previousStats,
           exerciseHistory: exerciseHistory,
+          completedSets: _completedSetsFromDraft(draft),
+          setInputs: _setInputsFromDraft(draft),
+          cardioInput: _cardioInputFromDraft(draft),
         ),
       );
     } catch (error) {
@@ -118,15 +134,18 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
       );
     }
 
+    await _waitForDraftWrite();
     await _repository.saveCompletedRoutine(
       routineName: state.routineName,
       exercises: exerciseLogs,
     );
+    await _notificationService?.refreshSchedules();
   }
 
-  Future<void> finishCardio() {
+  Future<void> finishCardio() async {
     final cardio = state.cardioInput;
-    return _repository.saveCompletedRoutine(
+    await _waitForDraftWrite();
+    await _repository.saveCompletedRoutine(
       routineName: state.routineName,
       exercises: [
         ExerciseLog()
@@ -140,6 +159,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
           ..sets = [],
       ],
     );
+    await _notificationService?.refreshSchedules();
   }
 
   void toggleSet({required int exerciseIndex, required int setNumber}) {
@@ -153,6 +173,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     }
 
     emit(state.copyWith(completedSets: completedSets));
+    _queuePersistDraft();
   }
 
   String? validateSetCompletion({
@@ -235,6 +256,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
         ),
       ),
     );
+    _queuePersistDraft();
   }
 
   void updateCardioDistance(String value) {
@@ -247,6 +269,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
         ),
       ),
     );
+    _queuePersistDraft();
   }
 
   void updateCardioCalories(String value) {
@@ -259,10 +282,12 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
         ),
       ),
     );
+    _queuePersistDraft();
   }
 
   void updateCardioNotes(String value) {
     emit(state.copyWith(cardioInput: state.cardioInput.copyWith(notes: value)));
+    _queuePersistDraft();
   }
 
   void updateSetWeight({
@@ -280,6 +305,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
       );
 
     emit(state.copyWith(setInputs: setInputs));
+    _queuePersistDraft();
   }
 
   void updateSetReps({
@@ -297,10 +323,95 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
       );
 
     emit(state.copyWith(setInputs: setInputs));
+    _queuePersistDraft();
   }
 
   static String _setId({required int exerciseIndex, required int setNumber}) {
     return '$exerciseIndex-$setNumber';
+  }
+
+  void _queuePersistDraft() {
+    _draftWrite = _waitForDraftWrite().then((_) => _persistDraft());
+    unawaited(_draftWrite);
+  }
+
+  Future<void> _waitForDraftWrite() {
+    return _draftWrite.catchError((_) {});
+  }
+
+  Future<void> _persistDraft() {
+    final draft = ActiveWorkoutDraft()
+      ..routineName = state.routineName
+      ..updatedAt = DateTime.now()
+      ..cardioDurationMinutes = state.cardioInput.durationMinutes
+      ..cardioDistanceKm = state.cardioInput.distanceKm
+      ..cardioCalories = state.cardioInput.calories
+      ..cardioNotes = state.cardioInput.notes
+      ..sets = _draftSetsFromState();
+
+    return _repository.saveActiveWorkoutDraft(draft);
+  }
+
+  List<ActiveWorkoutSetDraft> _draftSetsFromState() {
+    final setIds = <String>{...state.setInputs.keys, ...state.completedSets};
+    final drafts = <ActiveWorkoutSetDraft>[];
+
+    for (final setId in setIds) {
+      final parts = setId.split('-');
+      if (parts.length != 2) continue;
+      final exerciseIndex = int.tryParse(parts[0]);
+      final setNumber = int.tryParse(parts[1]);
+      if (exerciseIndex == null || setNumber == null) continue;
+
+      final input = state.setInputs[setId] ?? const ActiveSetInput();
+      drafts.add(
+        ActiveWorkoutSetDraft()
+          ..exerciseIndex = exerciseIndex
+          ..setNumber = setNumber
+          ..weightKg = input.weightKg
+          ..reps = input.reps
+          ..isCompleted = state.completedSets.contains(setId),
+      );
+    }
+
+    drafts.sort((a, b) {
+      final exerciseCompare = a.exerciseIndex.compareTo(b.exerciseIndex);
+      if (exerciseCompare != 0) return exerciseCompare;
+      return a.setNumber.compareTo(b.setNumber);
+    });
+    return drafts;
+  }
+
+  Set<String> _completedSetsFromDraft(ActiveWorkoutDraft? draft) {
+    if (draft == null) return const <String>{};
+    return draft.sets
+        .where((set) => set.isCompleted)
+        .map(
+          (set) => _setId(
+            exerciseIndex: set.exerciseIndex,
+            setNumber: set.setNumber,
+          ),
+        )
+        .toSet();
+  }
+
+  Map<String, ActiveSetInput> _setInputsFromDraft(ActiveWorkoutDraft? draft) {
+    if (draft == null) return const <String, ActiveSetInput>{};
+    return {
+      for (final set in draft.sets)
+        _setId(exerciseIndex: set.exerciseIndex, setNumber: set.setNumber):
+            ActiveSetInput(weightKg: set.weightKg, reps: set.reps),
+    };
+  }
+
+  CardioInput _cardioInputFromDraft(ActiveWorkoutDraft? draft) {
+    if (draft == null) return const CardioInput();
+    return CardioInput(
+      durationMinutes: draft.cardioDurationMinutes,
+      distanceKm: draft.cardioDistanceKm,
+      calories: draft.cardioCalories,
+      notes: draft.cardioNotes,
+    );
   }
 
   String _formatPreviousStat(List<ExerciseLogHistoryEntry> entries) {

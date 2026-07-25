@@ -22,8 +22,8 @@ class ActiveWorkoutScreen extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: const BoxDecoration(
-                color: Color(0xFF080B10),
-                border: Border(top: BorderSide(color: Color(0xFF1F2937))),
+                color: Color(0xFF070604),
+                border: Border(top: BorderSide(color: Color(0xFF2A2318))),
               ),
               child: FilledButton(
                 onPressed: () async {
@@ -99,7 +99,7 @@ class _ActiveWorkoutBody extends StatelessWidget {
       return Center(
         child: Text(
           'no_exercises'.tr(),
-          style: const TextStyle(color: Color(0xFF94A3B8)),
+          style: const TextStyle(color: Color(0xFFB5A78E)),
         ),
       );
     }
@@ -129,9 +129,9 @@ class _CardioWorkoutBody extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: const Color(0xFF111827),
+            color: const Color(0xFF15120D),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: const Color(0xFF263241)),
+            border: Border.all(color: const Color(0xFF3A2F1D)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,12 +141,12 @@ class _CardioWorkoutBody extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF97316).withValues(alpha: 0.14),
+                      color: const Color(0xFFF5B942).withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: const Icon(
                       Icons.directions_run_rounded,
-                      color: Color(0xFFF97316),
+                      color: Color(0xFFF5B942),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -247,9 +247,9 @@ class _ExerciseLogCardState extends State<_ExerciseLogCard> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF111827),
+        color: const Color(0xFF15120D),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFF263241)),
+        border: Border.all(color: const Color(0xFF3A2F1D)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,14 +278,14 @@ class _ExerciseLogCardState extends State<_ExerciseLogCard> {
           const SizedBox(height: 6),
           Text(
             workoutState.previousStatFor(widget.exercise.name),
-            style: TextStyle(color: Color(0xFF94A3B8)),
+            style: TextStyle(color: Color(0xFFB5A78E)),
           ),
           if (isToFailure) ...[
             const SizedBox(height: 6),
             Text(
               'to_failure_sets'.tr(namedArgs: {'sets': '$plannedSetCount'}),
               style: TextStyle(
-                color: Color(0xFFF97316),
+                color: Color(0xFFF5B942),
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -294,9 +294,16 @@ class _ExerciseLogCardState extends State<_ExerciseLogCard> {
           for (int setIndex = 0; setIndex < plannedSetCount; setIndex++) ...[
             BlocBuilder<ActiveWorkoutCubit, ActiveWorkoutState>(
               buildWhen: (previous, current) =>
-                  previous.completedSets != current.completedSets,
+                  previous.completedSets != current.completedSets ||
+                  previous.setInputs != current.setInputs,
               builder: (context, state) {
                 final setNumber = setIndex + 1;
+                final isPreviousSetCompleted =
+                    setNumber == 1 ||
+                    state.isSetCompleted(
+                      exerciseIndex: widget.exerciseIndex,
+                      setNumber: setNumber - 1,
+                    );
                 return _SetInputRow(
                   exerciseIndex: widget.exerciseIndex,
                   setNumber: setNumber,
@@ -308,6 +315,7 @@ class _ExerciseLogCardState extends State<_ExerciseLogCard> {
                     exerciseIndex: widget.exerciseIndex,
                     setNumber: setNumber,
                   ),
+                  isLocked: !isPreviousSetCompleted,
                 );
               },
             ),
@@ -328,54 +336,58 @@ class _ExerciseLogCardState extends State<_ExerciseLogCard> {
   }
 
   void _showExerciseHistory(BuildContext context) {
+    final activeWorkoutCubit = context.read<ActiveWorkoutCubit>();
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: const Color(0xFF111827),
+      backgroundColor: const Color(0xFF15120D),
       builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                widget.exercise.name,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
+        return BlocProvider.value(
+          value: activeWorkoutCubit,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.exercise.name,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              BlocBuilder<ActiveWorkoutCubit, ActiveWorkoutState>(
-                builder: (context, state) {
-                  final history = state.historyFor(widget.exercise.name);
-                  if (history.isEmpty) {
-                    return Text(
-                      'no_exercise_history'.tr(),
-                      style: const TextStyle(color: Color(0xFF94A3B8)),
-                    );
-                  }
+                const SizedBox(height: 12),
+                BlocBuilder<ActiveWorkoutCubit, ActiveWorkoutState>(
+                  builder: (context, state) {
+                    final history = state.historyFor(widget.exercise.name);
+                    if (history.isEmpty) {
+                      return Text(
+                        'no_exercise_history'.tr(),
+                        style: const TextStyle(color: Color(0xFFB5A78E)),
+                      );
+                    }
 
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (final item in history)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Text(
-                            item,
-                            style: const TextStyle(
-                              color: Color(0xFFCBD5E1),
-                              fontWeight: FontWeight.w700,
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final item in history)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Text(
+                              item,
+                              style: const TextStyle(
+                                color: Color(0xFFE7D8B7),
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
-                        ),
-                    ],
-                  );
-                },
-              ),
-            ],
+                      ],
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -389,6 +401,7 @@ class _SetInputRow extends StatelessWidget {
   final FocusNode weightFocusNode;
   final FocusNode? nextWeightFocusNode;
   final bool isCompleted;
+  final bool isLocked;
 
   const _SetInputRow({
     required this.exerciseIndex,
@@ -396,12 +409,14 @@ class _SetInputRow extends StatelessWidget {
     required this.weightFocusNode,
     required this.nextWeightFocusNode,
     required this.isCompleted,
+    required this.isLocked,
   });
 
   @override
   Widget build(BuildContext context) {
-    final completedColor = const Color(0xFF64748B);
-    final contentOpacity = isCompleted ? 0.45 : 1.0;
+    final completedColor = const Color(0xFF8A7B62);
+    final contentOpacity = isCompleted || isLocked ? 0.45 : 1.0;
+    final canEdit = !isCompleted && !isLocked;
 
     return InkWell(
       borderRadius: BorderRadius.circular(18),
@@ -412,7 +427,9 @@ class _SetInputRow extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
           color: isCompleted
-              ? const Color(0xFFF97316).withValues(alpha: 0.08)
+              ? const Color(0xFFF5B942).withValues(alpha: 0.08)
+              : isLocked
+              ? const Color(0xFF8A7B62).withValues(alpha: 0.06)
               : Colors.transparent,
         ),
         child: Stack(
@@ -441,7 +458,7 @@ class _SetInputRow extends StatelessWidget {
                   Expanded(
                     child: TextField(
                       focusNode: weightFocusNode,
-                      enabled: !isCompleted,
+                      enabled: canEdit,
                       onChanged: (value) =>
                           context.read<ActiveWorkoutCubit>().updateSetWeight(
                             exerciseIndex: exerciseIndex,
@@ -460,7 +477,7 @@ class _SetInputRow extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: TextField(
-                      enabled: !isCompleted,
+                      enabled: canEdit,
                       onChanged: (value) =>
                           context.read<ActiveWorkoutCubit>().updateSetReps(
                             exerciseIndex: exerciseIndex,
@@ -482,13 +499,13 @@ class _SetInputRow extends StatelessWidget {
                             setNumber: setNumber,
                           ),
                       icon: const Icon(Icons.edit_rounded),
-                      color: const Color(0xFFF97316),
+                      color: const Color(0xFFF5B942),
                     )
                   else
                     Checkbox(
                       value: false,
-                      onChanged: (_) => _toggleSet(context),
-                      activeColor: const Color(0xFFF97316),
+                      onChanged: isLocked ? null : (_) => _toggleSet(context),
+                      activeColor: const Color(0xFFF5B942),
                     ),
                 ],
               ),
@@ -501,7 +518,7 @@ class _SetInputRow extends StatelessWidget {
                   child: Container(
                     height: 2,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF97316),
+                      color: const Color(0xFFF5B942),
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),
@@ -514,6 +531,13 @@ class _SetInputRow extends StatelessWidget {
   }
 
   void _toggleSet(BuildContext context) {
+    if (isLocked) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text('complete_previous_set'.tr())));
+      return;
+    }
+
     final cubit = context.read<ActiveWorkoutCubit>();
     final validationMessage = cubit.validateSetCompletion(
       exerciseIndex: exerciseIndex,

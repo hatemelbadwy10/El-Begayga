@@ -21,6 +21,7 @@ class IsarDatabaseService {
       [
         ExerciseDefinitionSchema,
         RoutineTemplateSchema,
+        ActiveWorkoutDraftSchema,
         WorkoutSessionLogSchema,
       ],
       directory: directory.path,

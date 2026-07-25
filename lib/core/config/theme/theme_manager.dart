@@ -1,42 +1,53 @@
 import 'package:flutter/material.dart';
 
+class AppPalette {
+  static const background = Color(0xFF070604);
+  static const surface = Color(0xFF15120D);
+  static const surfaceAlt = Color(0xFF0E0C09);
+  static const border = Color(0xFF3A2F1D);
+  static const borderMuted = Color(0xFF2A2318);
+  static const gold = Color(0xFFF5B942);
+  static const goldDark = Color(0xFFD99A2B);
+  static const text = Color(0xFFFFF7E6);
+  static const textMuted = Color(0xFFB5A78E);
+  static const textSoft = Color(0xFFE7D8B7);
+  static const disabled = Color(0xFF8A7B62);
+  static const success = Color(0xFF22C55E);
+  static const error = Color(0xFFEF4444);
+}
+
 class ThemeManager {
   static ThemeData get lightTheme {
     return ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2563EB)),
+      colorScheme: ColorScheme.fromSeed(seedColor: AppPalette.gold),
       appBarTheme: const AppBarTheme(surfaceTintColor: Colors.transparent),
       useMaterial3: true,
     );
   }
 
   static ThemeData get darkTheme {
-    const background = Color(0xFF080B10);
-    const surface = Color(0xFF111827);
-    const surfaceVariant = Color(0xFF1F2937);
-    const accent = Color(0xFFF97316);
-
     return ThemeData(
-      scaffoldBackgroundColor: background,
+      scaffoldBackgroundColor: AppPalette.background,
       colorScheme: const ColorScheme(
         brightness: Brightness.dark,
-        primary: accent,
-        onPrimary: Color(0xFF111827),
-        secondary: Color(0xFF38BDF8),
-        onSecondary: Color(0xFF07111D),
-        error: Color(0xFFEF4444),
+        primary: AppPalette.gold,
+        onPrimary: AppPalette.surface,
+        secondary: AppPalette.goldDark,
+        onSecondary: AppPalette.background,
+        error: AppPalette.error,
         onError: Colors.white,
-        surface: surface,
-        onSurface: Color(0xFFF9FAFB),
+        surface: AppPalette.surface,
+        onSurface: AppPalette.text,
       ),
       appBarTheme: const AppBarTheme(
         centerTitle: false,
-        backgroundColor: background,
-        foregroundColor: Color(0xFFF9FAFB),
+        backgroundColor: AppPalette.background,
+        foregroundColor: AppPalette.text,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
       ),
       cardTheme: CardThemeData(
-        color: surface,
+        color: AppPalette.surface,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
@@ -51,9 +62,9 @@ class ThemeManager {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: const Color(0xFFF9FAFB),
+          foregroundColor: AppPalette.text,
           minimumSize: const Size.fromHeight(52),
-          side: const BorderSide(color: surfaceVariant),
+          side: const BorderSide(color: AppPalette.borderMuted),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -61,14 +72,14 @@ class ThemeManager {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: surfaceVariant,
+        fillColor: AppPalette.borderMuted,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: accent, width: 1.4),
+          borderSide: const BorderSide(color: AppPalette.gold, width: 1.4),
         ),
       ),
       useMaterial3: true,

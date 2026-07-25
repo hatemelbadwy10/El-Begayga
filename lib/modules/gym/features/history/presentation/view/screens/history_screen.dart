@@ -140,7 +140,7 @@ class _WeekdayHeader extends StatelessWidget {
               day,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: Color(0xFF94A3B8),
+                color: Color(0xFFB5A78E),
                 fontWeight: FontWeight.w800,
                 fontSize: 12,
               ),
@@ -168,12 +168,12 @@ class _CalendarDayCell extends StatelessWidget {
           : null,
       child: Container(
         decoration: BoxDecoration(
-          color: hasSession ? const Color(0xFF1F2937) : const Color(0xFF0B1120),
+          color: hasSession ? const Color(0xFF2A2318) : const Color(0xFF0E0C09),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: hasSession
-                ? const Color(0xFFF97316)
-                : const Color(0xFF1F2937),
+                ? const Color(0xFFF5B942)
+                : const Color(0xFF2A2318),
           ),
         ),
         child: Column(
@@ -183,7 +183,7 @@ class _CalendarDayCell extends StatelessWidget {
               '$day',
               style: TextStyle(
                 fontWeight: FontWeight.w900,
-                color: hasSession ? Colors.white : const Color(0xFF64748B),
+                color: hasSession ? Colors.white : const Color(0xFF8A7B62),
               ),
             ),
             if (hasSession) ...[
@@ -192,7 +192,7 @@ class _CalendarDayCell extends StatelessWidget {
                 width: 6,
                 height: 6,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFF97316),
+                  color: Color(0xFFF5B942),
                   shape: BoxShape.circle,
                 ),
               ),
@@ -237,9 +237,9 @@ class _SessionCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFF111827),
+          color: const Color(0xFF15120D),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFF263241)),
+          border: Border.all(color: const Color(0xFF3A2F1D)),
         ),
         child: Row(
           children: [
@@ -247,12 +247,12 @@ class _SessionCard extends StatelessWidget {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: const Color(0xFFF97316).withValues(alpha: 0.14),
+                color: const Color(0xFFF5B942).withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: const Icon(
                 Icons.fitness_center_rounded,
-                color: Color(0xFFF97316),
+                color: Color(0xFFF5B942),
               ),
             ),
             const SizedBox(width: 12),
@@ -271,7 +271,7 @@ class _SessionCard extends StatelessWidget {
                     DateFormat(
                       'EEE, d MMM yyyy - h:mm a',
                     ).format(session.timestamp),
-                    style: const TextStyle(color: Color(0xFF94A3B8)),
+                    style: const TextStyle(color: Color(0xFFB5A78E)),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -279,7 +279,7 @@ class _SessionCard extends StatelessWidget {
                         ? '${'sets_completed'.tr(namedArgs: {'sets': '$completedSets'})}  •  ${'kg_volume'.tr(namedArgs: {'volume': totalVolume.toStringAsFixed(0)})}'
                         : '${cardioExercise.durationMinutes ?? '--'} min  •  ${cardioExercise.distanceKm?.toStringAsFixed(2) ?? '--'} km',
                     style: const TextStyle(
-                      color: Color(0xFFCBD5E1),
+                      color: Color(0xFFE7D8B7),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -308,7 +308,7 @@ class _EmptyHistoryView extends StatelessWidget {
             const Icon(
               Icons.calendar_month_rounded,
               size: 52,
-              color: Color(0xFFF97316),
+              color: Color(0xFFF5B942),
             ),
             const SizedBox(height: 14),
             Text(
@@ -319,7 +319,7 @@ class _EmptyHistoryView extends StatelessWidget {
             Text(
               'empty_history_subtitle'.tr(),
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFF94A3B8)),
+              style: const TextStyle(color: Color(0xFFB5A78E)),
             ),
           ],
         ),
@@ -333,7 +333,7 @@ void _showSessionDetails(BuildContext context, WorkoutSessionLog session) {
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: const Color(0xFF111827),
+    backgroundColor: const Color(0xFF15120D),
     builder: (context) {
       return DraggableScrollableSheet(
         expand: false,
@@ -356,7 +356,7 @@ void _showSessionDetails(BuildContext context, WorkoutSessionLog session) {
                 DateFormat(
                   'EEE, d MMM yyyy - h:mm a',
                 ).format(session.timestamp),
-                style: const TextStyle(color: Color(0xFF94A3B8)),
+                style: const TextStyle(color: Color(0xFFB5A78E)),
               ),
               const SizedBox(height: 18),
               for (final exercise in session.exercises) ...[
@@ -394,7 +394,7 @@ void _showSessionDetails(BuildContext context, WorkoutSessionLog session) {
                             width: 48,
                             child: Text(
                               '${'set'.tr()} ${set.setNumber}',
-                              style: const TextStyle(color: Color(0xFF94A3B8)),
+                              style: const TextStyle(color: Color(0xFFB5A78E)),
                             ),
                           ),
                           Expanded(
@@ -404,7 +404,7 @@ void _showSessionDetails(BuildContext context, WorkoutSessionLog session) {
                                 fontWeight: FontWeight.w800,
                                 color: set.isCompleted
                                     ? Colors.white
-                                    : const Color(0xFF64748B),
+                                    : const Color(0xFF8A7B62),
                               ),
                             ),
                           ),
@@ -414,8 +414,8 @@ void _showSessionDetails(BuildContext context, WorkoutSessionLog session) {
                                 : Icons.radio_button_unchecked_rounded,
                             size: 18,
                             color: set.isCompleted
-                                ? const Color(0xFFF97316)
-                                : const Color(0xFF64748B),
+                                ? const Color(0xFFF5B942)
+                                : const Color(0xFF8A7B62),
                           ),
                         ],
                       ),
@@ -446,7 +446,7 @@ class _DetailLine extends StatelessWidget {
             width: 82,
             child: Text(
               label,
-              style: const TextStyle(color: Color(0xFF94A3B8)),
+              style: const TextStyle(color: Color(0xFFB5A78E)),
             ),
           ),
           Expanded(

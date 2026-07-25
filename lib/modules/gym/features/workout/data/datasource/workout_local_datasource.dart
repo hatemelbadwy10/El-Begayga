@@ -100,7 +100,13 @@ class WorkoutLocalDataSource {
       ..cycleIndex = routine?.cycleIndex ?? 0
       ..exercises = exercises;
 
-    await _isar.writeTxn(() => _isar.workoutSessionLogs.put(session));
+    await _isar.writeTxn(() async {
+      await _isar.workoutSessionLogs.put(session);
+      final draft = await getActiveWorkoutDraft(routineName);
+      if (draft != null) {
+        await _isar.activeWorkoutDrafts.delete(draft.id);
+      }
+    });
   }
 
   Future<void> saveRestDay({required bool allowMultipleSessionsToday}) async {
@@ -119,6 +125,28 @@ class WorkoutLocalDataSource {
 
   Future<List<WorkoutSessionLog>> getWorkoutSessions() {
     return _isar.workoutSessionLogs.where().sortByTimestampDesc().findAll();
+  }
+
+  Future<ActiveWorkoutDraft?> getActiveWorkoutDraft(String routineName) {
+    return _isar.activeWorkoutDrafts
+        .filter()
+        .routineNameEqualTo(routineName, caseSensitive: false)
+        .findFirst();
+  }
+
+  Future<void> saveActiveWorkoutDraft(ActiveWorkoutDraft draft) async {
+    final existingDraft = await getActiveWorkoutDraft(draft.routineName);
+    draft
+      ..id = existingDraft?.id ?? draft.id
+      ..updatedAt = DateTime.now();
+
+    await _isar.writeTxn(() => _isar.activeWorkoutDrafts.put(draft));
+  }
+
+  Future<void> clearActiveWorkoutDraft(String routineName) async {
+    final draft = await getActiveWorkoutDraft(routineName);
+    if (draft == null) return;
+    await _isar.writeTxn(() => _isar.activeWorkoutDrafts.delete(draft.id));
   }
 
   Future<List<ExerciseLogHistoryEntry>> getExerciseHistory(

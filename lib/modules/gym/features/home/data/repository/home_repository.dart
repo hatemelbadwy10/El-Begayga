@@ -11,6 +11,8 @@ class HomeRepository {
 
   Future<void> clearUserName() => _localDataSource.clearUserName();
 
+  Future<void> clearAll() => _localDataSource.clearAll();
+
   bool getAllowMultipleSessionsToday() {
     return _localDataSource.getAllowMultipleSessionsToday();
   }

@@ -23,6 +23,11 @@ class HomeLocalDataSource {
     return _preferences.remove(_userNameKey);
   }
 
+  Future<void> clearAll() async {
+    await _preferences.remove(_userNameKey);
+    await _preferences.remove(_allowMultipleSessionsTodayKey);
+  } 
+
   bool getAllowMultipleSessionsToday() {
     return _preferences.getBool(_allowMultipleSessionsTodayKey) ?? false;
   }

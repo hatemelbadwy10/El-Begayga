@@ -9,7 +9,9 @@ import '../features/history/presentation/controller/history_cubit/history_cubit.
 import '../features/history/presentation/view/screens/history_screen.dart';
 import '../features/home/presentation/controller/home_cubit/home_cubit.dart';
 import '../features/home/presentation/view/screens/home_screen.dart';
+import '../features/progress/presentation/view/screens/progress_screen.dart';
 import '../features/settings/presentation/view/screens/settings_screen.dart';
+import '../features/splash/presentation/view/screens/splash_screen.dart';
 import '../features/workout/presentation/controller/active_workout_cubit/active_workout_cubit.dart';
 import '../features/workout/presentation/view/screens/active_workout_screen.dart';
 import '../features/workout/presentation/view/screens/workout_summary_screen.dart';
@@ -18,6 +20,11 @@ class GymRoutes extends BaseRouter {
   @override
   void registerRoutes() {
     BaseRouter.routes.addAll([
+      GoRoute(
+        name: AppRoutes.splash.name,
+        path: AppRoutes.splash.path,
+        builder: (context, state) => const SplashScreen(),
+      ),
       GoRoute(
         name: AppRoutes.home.name,
         path: AppRoutes.home.path,
@@ -49,6 +56,11 @@ class GymRoutes extends BaseRouter {
           create: (_) => HistoryCubit(sl())..loadHistory(),
           child: const HistoryScreen(),
         ),
+      ),
+      GoRoute(
+        name: AppRoutes.progress.name,
+        path: AppRoutes.progress.path,
+        builder: (context, state) => const ProgressScreen(),
       ),
       GoRoute(
         name: AppRoutes.settings.name,

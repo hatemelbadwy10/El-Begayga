@@ -4,6 +4,7 @@ import 'package:gym_cycle/core/config/router/app_route.dart';
 import 'package:gym_cycle/core/config/router/route_manager.dart';
 import 'package:gym_cycle/core/config/service_locator/injection.dart';
 import 'package:gym_cycle/core/data/database/isar_database_service.dart';
+import 'package:gym_cycle/core/notifications/local_notification_service.dart';
 import 'package:gym_cycle/modules/gym/features/home/data/repository/home_repository.dart';
 import 'package:gym_cycle/modules/gym/features/workout/data/repository/workout_repository.dart';
 
@@ -17,6 +18,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   late final TextEditingController _nameController;
   late bool _allowMultipleSessionsToday;
+  bool _isResetting = false;
 
   @override
   void initState() {
@@ -88,6 +90,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 12),
+          // _SettingsCard(
+          //   title: 'notifications'.tr(),
+          //   subtitle: 'notifications_subtitle'.tr(),
+          //   child: FilledButton.icon(
+          //     onPressed: _testNotification,
+          //     icon: const Icon(Icons.notifications_active_rounded),
+          //     label: Text('test_notification'.tr()),
+          //   ),
+          // ),
+          const SizedBox(height: 12),
           _SettingsCard(
             title: 'test_mode'.tr(),
             subtitle: 'allow_multiple_sessions_today_subtitle'.tr(),
@@ -108,12 +120,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _SettingsCard(
             title: 'reset'.tr(),
             subtitle: 'reset_subtitle'.tr(),
-            child: SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: _confirmReset,
-                icon: const Icon(Icons.delete_outline_rounded),
-                label: Text('delete_all_data'.tr()),
+            child: OutlinedButton.icon(
+              onPressed: _isResetting ? null : _confirmReset,
+              icon: _isResetting
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.delete_outline_rounded),
+              label: Text(
+                _isResetting ? 'resetting'.tr() : 'delete_all_data'.tr(),
               ),
             ),
           ),
@@ -143,20 +159,60 @@ class _SettingsScreenState extends State<SettingsScreen> {
             onPressed: () => Navigator.of(context).pop(false),
             child: Text('cancel'.tr()),
           ),
-          FilledButton(
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFEF4444),
+              foregroundColor: Colors.white,
+            ),
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text('delete'.tr()),
+            icon: const Icon(Icons.delete_forever_rounded),
+            label: Text('delete'.tr()),
           ),
         ],
       ),
     );
 
     if (shouldReset != true) return;
-    await sl<HomeRepository>().clearUserName();
-    await sl<IsarDatabaseService>().clearAll();
-    await sl<WorkoutRepository>().seedInitialRoutines();
+    setState(() => _isResetting = true);
+    try {
+      await sl<HomeRepository>().clearAll();
+      await sl<IsarDatabaseService>().clearAll();
+      await sl<WorkoutRepository>().seedInitialRoutines();
+      if (!mounted) return;
+      _nameController.clear();
+      setState(() {
+        _allowMultipleSessionsToday = false;
+        _isResetting = false;
+      });
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text('reset_done'.tr())));
+      AppRoutes.home.go();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _isResetting = false);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text('reset_failed'.tr(args: ['$error']))),
+        );
+    }
+  }
+
+  Future<void> _testNotification() async {
+    final didSend = await sl<LocalNotificationService>().showTestNotification();
     if (!mounted) return;
-    AppRoutes.home.go();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            didSend
+                ? 'test_notification_sent'.tr()
+                : 'notifications_permission_needed'.tr(),
+          ),
+        ),
+      );
   }
 
   Future<void> _saveAllowMultipleSessionsToday(bool value) async {
@@ -182,9 +238,9 @@ class _SettingsCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF111827),
+        color: const Color(0xFF15120D),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFF263241)),
+        border: Border.all(color: const Color(0xFF3A2F1D)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -196,7 +252,7 @@ class _SettingsCard extends StatelessWidget {
             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
           ),
           const SizedBox(height: 6),
-          Text(subtitle, style: const TextStyle(color: Color(0xFF94A3B8))),
+          Text(subtitle, style: const TextStyle(color: Color(0xFFB5A78E))),
           if (child is! SizedBox) ...[const SizedBox(height: 14), child],
         ],
       ),

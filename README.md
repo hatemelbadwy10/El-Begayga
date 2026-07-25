@@ -1,17 +1,42 @@
 # El Begayga
 
-A new Flutter project.
+Flutter gym tracker app.
 
-## Getting Started
+## Firebase Distribution
 
-This project is a starting point for a Flutter application.
+Use this when you want to send Android and iPhone test builds through Firebase App Distribution.
 
-A few resources to get you started if this is your first Flutter project:
+1. Install and login to Firebase CLI:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```sh
+npm install -g firebase-tools
+firebase login
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+2. Create apps in Firebase:
+
+```text
+iOS bundle id:
+com.hatemelbadwy.gymCycle
+
+Android package name:
+com.hatemelbadwy.gym_cycle
+```
+
+3. Copy the env example and fill in the real Firebase App IDs:
+
+```sh
+cp scripts/firebase_distribution.env.example scripts/firebase_distribution.env
+```
+
+4. Build and upload both apps:
+
+```sh
+./scripts/distribute_firebase.sh
+```
+
+Notes:
+- iPhone testers still need a valid iOS signing/provisioning setup for their devices unless you distribute through TestFlight/App Store.
+- The default Firebase iOS export file is `ios/FirebaseExportOptions.plist` with `method=development`.
+- For friends' iPhones, use an Apple Developer account with registered device UDIDs and change the export method to `ad-hoc`.
+- To upload only one platform, set `DISTRIBUTE_PLATFORMS=android` or `DISTRIBUTE_PLATFORMS=ios`.

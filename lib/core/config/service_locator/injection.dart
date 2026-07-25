@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/database/isar_database_service.dart';
+import '../../notifications/local_notification_service.dart';
 import '../../../modules/gym/features/home/data/datasource/home_local_datasource.dart';
 import '../../../modules/gym/features/home/data/repository/home_repository.dart';
 import '../../../modules/gym/features/home/presentation/controller/home_cubit/home_cubit.dart';
@@ -31,11 +32,23 @@ Future<void> configureDependencies() async {
     () => WorkoutRepository(sl<WorkoutLocalDataSource>(), sl<HomeRepository>()),
   );
   await sl<WorkoutRepository>().seedInitialRoutines();
+  sl.registerLazySingleton<LocalNotificationService>(
+    () => LocalNotificationService(sl<WorkoutRepository>()),
+  );
+  await sl<LocalNotificationService>().initialize();
+  await sl<LocalNotificationService>().refreshSchedules();
 
   sl.registerFactory<HomeCubit>(
-    () => HomeCubit(sl<HomeRepository>(), sl<WorkoutRepository>()),
+    () => HomeCubit(
+      sl<HomeRepository>(),
+      sl<WorkoutRepository>(),
+      sl<LocalNotificationService>(),
+    ),
   );
   sl.registerFactory<ActiveWorkoutCubit>(
-    () => ActiveWorkoutCubit(sl<WorkoutRepository>()),
+    () => ActiveWorkoutCubit(
+      sl<WorkoutRepository>(),
+      sl<LocalNotificationService>(),
+    ),
   );
 }

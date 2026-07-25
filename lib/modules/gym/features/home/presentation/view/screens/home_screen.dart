@@ -87,16 +87,16 @@ class _NameSetupView extends StatelessWidget {
               gradient: const LinearGradient(
                 begin: Alignment.topRight,
                 end: Alignment.bottomLeft,
-                colors: [Color(0xFF1F2937), Color(0xFF0F172A)],
+                colors: [Color(0xFF2A2318), Color(0xFF15120D)],
               ),
-              border: Border.all(color: const Color(0xFF263241)),
+              border: Border.all(color: const Color(0xFF3A2F1D)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Icon(
                   Icons.fitness_center_rounded,
-                  color: Color(0xFFF97316),
+                  color: Color(0xFFF5B942),
                   size: 42,
                 ),
                 const SizedBox(height: 22),
@@ -110,7 +110,7 @@ class _NameSetupView extends StatelessWidget {
                 Text(
                   'name_intro'.tr(),
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: const Color(0xFFCBD5E1),
+                    color: const Color(0xFFE7D8B7),
                     height: 1.45,
                   ),
                 ),
@@ -169,15 +169,15 @@ class _SmartHubView extends StatelessWidget {
             'home_subtitle'.tr(),
             style: Theme.of(
               context,
-            ).textTheme.bodyLarge?.copyWith(color: const Color(0xFF94A3B8)),
+            ).textTheme.bodyLarge?.copyWith(color: const Color(0xFFB5A78E)),
           ),
           const SizedBox(height: 22),
           Container(
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              color: const Color(0xFF111827),
+              color: const Color(0xFF15120D),
               borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: const Color(0xFF263241)),
+              border: Border.all(color: const Color(0xFF3A2F1D)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -187,12 +187,12 @@ class _SmartHubView extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF97316).withValues(alpha: 0.14),
+                        color: const Color(0xFFF5B942).withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: const Icon(
                         Icons.local_fire_department_rounded,
-                        color: Color(0xFFF97316),
+                        color: Color(0xFFF5B942),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -200,7 +200,7 @@ class _SmartHubView extends StatelessWidget {
                       child: Text(
                         'home_title'.tr(),
                         style: const TextStyle(
-                          color: Color(0xFFCBD5E1),
+                          color: Color(0xFFE7D8B7),
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -224,7 +224,7 @@ class _SmartHubView extends StatelessWidget {
                           },
                         )
                       : 'next_workout_message'.tr(),
-                  style: TextStyle(color: Color(0xFF94A3B8), height: 1.4),
+                  style: TextStyle(color: Color(0xFFB5A78E), height: 1.4),
                 ),
                 const SizedBox(height: 22),
                 FilledButton.icon(
@@ -277,6 +277,13 @@ class _SmartHubView extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 12),
+          _QuickActionCard(
+            title: 'progress'.tr(),
+            subtitle: 'progress_home_subtitle'.tr(),
+            icon: Icons.show_chart_rounded,
+            onTap: AppRoutes.progress.push,
+          ),
         ],
       ),
     );
@@ -286,7 +293,7 @@ class _SmartHubView extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: const Color(0xFF111827),
+      backgroundColor: const Color(0xFF15120D),
       builder: (bottomSheetContext) {
         return SafeArea(
           child: Padding(
@@ -346,7 +353,7 @@ class _PlanOptionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(icon, color: const Color(0xFFF97316)),
+      leading: Icon(icon, color: const Color(0xFFF5B942)),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
       subtitle: Text(subtitle),
       onTap: onTap,
@@ -375,14 +382,14 @@ class _QuickActionCard extends StatelessWidget {
       child: Ink(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFF111827),
+          color: const Color(0xFF15120D),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: const Color(0xFF263241)),
+          border: Border.all(color: const Color(0xFF3A2F1D)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: const Color(0xFF38BDF8)),
+            Icon(icon, color: const Color(0xFFD99A2B)),
             const SizedBox(height: 18),
             Text(
               title,
@@ -391,7 +398,7 @@ class _QuickActionCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               subtitle,
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+              style: const TextStyle(color: Color(0xFFB5A78E), fontSize: 12),
             ),
           ],
         ),

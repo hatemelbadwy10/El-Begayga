@@ -48,6 +48,18 @@ class WorkoutRepository {
     return _localDataSource.getWorkoutSessions();
   }
 
+  Future<ActiveWorkoutDraft?> getActiveWorkoutDraft(String routineName) {
+    return _localDataSource.getActiveWorkoutDraft(routineName);
+  }
+
+  Future<void> saveActiveWorkoutDraft(ActiveWorkoutDraft draft) {
+    return _localDataSource.saveActiveWorkoutDraft(draft);
+  }
+
+  Future<void> clearActiveWorkoutDraft(String routineName) {
+    return _localDataSource.clearActiveWorkoutDraft(routineName);
+  }
+
   Future<List<ExerciseLogHistoryEntry>> getExerciseHistory(
     String exerciseName,
   ) {

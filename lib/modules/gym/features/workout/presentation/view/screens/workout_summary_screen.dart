@@ -29,16 +29,16 @@ class WorkoutSummaryScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF111827),
+                    color: const Color(0xFF15120D),
                     borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: const Color(0xFF263241)),
+                    border: Border.all(color: const Color(0xFF3A2F1D)),
                   ),
                   child: Column(
                     children: [
                       const Icon(
                         Icons.check_circle_rounded,
                         size: 78,
-                        color: Color(0xFFF97316),
+                        color: Color(0xFFF5B942),
                       ),
                       const SizedBox(height: 18),
                       Text(
@@ -51,7 +51,7 @@ class WorkoutSummaryScreen extends StatelessWidget {
                         'session_saved_new_day'.tr(),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          color: Color(0xFF94A3B8),
+                          color: Color(0xFFB5A78E),
                           height: 1.4,
                         ),
                       ),
@@ -124,9 +124,9 @@ class _SummaryMetric extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFF0B1120),
+        color: const Color(0xFF0E0C09),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF263241)),
+        border: Border.all(color: const Color(0xFF3A2F1D)),
       ),
       child: Column(
         children: [
@@ -135,7 +135,7 @@ class _SummaryMetric extends StatelessWidget {
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
           ),
           const SizedBox(height: 4),
-          Text(label, style: const TextStyle(color: Color(0xFF94A3B8))),
+          Text(label, style: const TextStyle(color: Color(0xFFB5A78E))),
         ],
       ),
     );

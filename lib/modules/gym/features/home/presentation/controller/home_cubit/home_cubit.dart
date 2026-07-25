@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../../../core/notifications/local_notification_service.dart';
 import '../../../data/repository/home_repository.dart';
 import '../../../../workout/data/repository/workout_repository.dart';
 
@@ -9,9 +10,13 @@ part 'home_state.dart';
 class HomeCubit extends Cubit<HomeState> {
   final HomeRepository _repository;
   final WorkoutRepository _workoutRepository;
+  final LocalNotificationService? _notificationService;
 
-  HomeCubit(this._repository, this._workoutRepository)
-    : super(const HomeState());
+  HomeCubit(
+    this._repository,
+    this._workoutRepository, [
+    this._notificationService,
+  ]) : super(const HomeState());
 
   Future<void> loadUser() async {
     final userName = _repository.getUserName();
@@ -26,6 +31,7 @@ class HomeCubit extends Cubit<HomeState> {
       state.copyWith(
         status: HomeStatus.ready,
         userName: userName,
+        clearUserName: userName == null,
         needsName: userName == null,
         nextRoutineName: nextRoutineName,
         hasSessionToday: hasSessionToday,
@@ -33,6 +39,7 @@ class HomeCubit extends Cubit<HomeState> {
         todaySessionName: hasSessionToday
             ? lastSession?.executedRoutineName
             : null,
+        clearTodaySessionName: !hasSessionToday,
       ),
     );
   }
@@ -74,6 +81,7 @@ class HomeCubit extends Cubit<HomeState> {
       return;
     }
     await _workoutRepository.saveRestDay();
+    await _notificationService?.refreshSchedules();
     await loadUser();
   }
 }

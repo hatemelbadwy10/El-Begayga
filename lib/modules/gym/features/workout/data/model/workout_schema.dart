@@ -43,6 +43,26 @@ class WorkoutSessionLog {
   List<ExerciseLog> exercises = [];
 }
 
+@collection
+class ActiveWorkoutDraft {
+  Id id = Isar.autoIncrement;
+
+  @Index(unique: true, caseSensitive: false)
+  late String routineName;
+
+  late DateTime updatedAt;
+
+  List<ActiveWorkoutSetDraft> sets = [];
+
+  int? cardioDurationMinutes;
+
+  double? cardioDistanceKm;
+
+  int? cardioCalories;
+
+  String cardioNotes = '';
+}
+
 @embedded
 class ExerciseLog {
   String exerciseName = '';
@@ -60,6 +80,19 @@ class ExerciseLog {
   String notes = '';
 
   List<WorkoutSetLog> sets = [];
+}
+
+@embedded
+class ActiveWorkoutSetDraft {
+  int exerciseIndex = 0;
+
+  int setNumber = 0;
+
+  double? weightKg;
+
+  int? reps;
+
+  bool isCompleted = false;
 }
 
 @embedded

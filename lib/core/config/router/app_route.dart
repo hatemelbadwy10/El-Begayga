@@ -1,4 +1,5 @@
 class AppRoutes {
+  static const BaseRoute splash = BaseRoute('splash', '/splash');
   static const BaseRoute home = BaseRoute('home', '/');
   static const BaseRoute activeWorkout = BaseRoute(
     'activeWorkout',
@@ -9,6 +10,7 @@ class AppRoutes {
     '/workout-summary',
   );
   static const BaseRoute history = BaseRoute('history', '/history');
+  static const BaseRoute progress = BaseRoute('progress', '/progress');
   static const BaseRoute settings = BaseRoute('settings', '/settings');
 }
 

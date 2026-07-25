@@ -26,21 +26,25 @@ class HomeState extends Equatable {
   HomeState copyWith({
     HomeStatus? status,
     String? userName,
+    bool clearUserName = false,
     bool? needsName,
     String? nameError,
     String? nextRoutineName,
     bool? hasSessionToday,
     String? todaySessionName,
+    bool clearTodaySessionName = false,
     bool? allowMultipleSessionsToday,
   }) {
     return HomeState(
       status: status ?? this.status,
-      userName: userName ?? this.userName,
+      userName: clearUserName ? null : userName ?? this.userName,
       needsName: needsName ?? this.needsName,
       nameError: nameError ?? this.nameError,
       nextRoutineName: nextRoutineName ?? this.nextRoutineName,
       hasSessionToday: hasSessionToday ?? this.hasSessionToday,
-      todaySessionName: todaySessionName ?? this.todaySessionName,
+      todaySessionName: clearTodaySessionName
+          ? null
+          : todaySessionName ?? this.todaySessionName,
       allowMultipleSessionsToday:
           allowMultipleSessionsToday ?? this.allowMultipleSessionsToday,
     );

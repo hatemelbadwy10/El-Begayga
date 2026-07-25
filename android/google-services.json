@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "631712567901",
+    "project_id": "gym-cycle-4daba",
+    "storage_bucket": "gym-cycle-4daba.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:631712567901:android:96256dbe747b0d1b6033b4",
+        "android_client_info": {
+          "package_name": "com.hatemelbadwy.gym_cycle"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD9-eAYXnUjmQGcZhyD-TqkjwmJVv6CPak"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
