@@ -4,7 +4,6 @@ import 'package:gym_cycle/core/config/router/app_route.dart';
 import 'package:gym_cycle/core/config/router/route_manager.dart';
 import 'package:gym_cycle/core/config/service_locator/injection.dart';
 import 'package:gym_cycle/core/data/database/isar_database_service.dart';
-import 'package:gym_cycle/core/notifications/local_notification_service.dart';
 import 'package:gym_cycle/modules/gym/features/home/data/repository/home_repository.dart';
 import 'package:gym_cycle/modules/gym/features/workout/data/repository/workout_repository.dart';
 
@@ -17,7 +16,6 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   late final TextEditingController _nameController;
-  late bool _allowMultipleSessionsToday;
   bool _isResetting = false;
 
   @override
@@ -26,8 +24,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _nameController = TextEditingController(
       text: sl<HomeRepository>().getUserName() ?? '',
     );
-    _allowMultipleSessionsToday = sl<HomeRepository>()
-        .getAllowMultipleSessionsToday();
   }
 
   @override
@@ -100,16 +96,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
           //   ),
           // ),
           const SizedBox(height: 12),
-          _SettingsCard(
-            title: 'test_mode'.tr(),
-            subtitle: 'allow_multiple_sessions_today_subtitle'.tr(),
-            child: SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text('allow_multiple_sessions_today'.tr()),
-              value: _allowMultipleSessionsToday,
-              onChanged: _saveAllowMultipleSessionsToday,
-            ),
-          ),
+          // _SettingsCard(
+          //   title: 'test_mode'.tr(),
+          //   subtitle: 'allow_multiple_sessions_today_subtitle'.tr(),
+          //   child: SwitchListTile(
+          //     contentPadding: EdgeInsets.zero,
+          //     title: Text('allow_multiple_sessions_today'.tr()),
+          //     value: _allowMultipleSessionsToday,
+          //     onChanged: _saveAllowMultipleSessionsToday,
+          //   ),
+          // ),
           const SizedBox(height: 12),
           _SettingsCard(
             title: 'weight_unit'.tr(),
@@ -180,10 +176,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await sl<WorkoutRepository>().seedInitialRoutines();
       if (!mounted) return;
       _nameController.clear();
-      setState(() {
-        _allowMultipleSessionsToday = false;
-        _isResetting = false;
-      });
+      setState(() => _isResetting = false);
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text('reset_done'.tr())));
@@ -197,28 +190,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SnackBar(content: Text('reset_failed'.tr(args: ['$error']))),
         );
     }
-  }
-
-  Future<void> _testNotification() async {
-    final didSend = await sl<LocalNotificationService>().showTestNotification();
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            didSend
-                ? 'test_notification_sent'.tr()
-                : 'notifications_permission_needed'.tr(),
-          ),
-        ),
-      );
-  }
-
-  Future<void> _saveAllowMultipleSessionsToday(bool value) async {
-    await sl<HomeRepository>().saveAllowMultipleSessionsToday(value);
-    if (!mounted) return;
-    setState(() => _allowMultipleSessionsToday = value);
   }
 }
 

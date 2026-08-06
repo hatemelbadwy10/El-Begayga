@@ -40,6 +40,8 @@ class WorkoutRepository {
     );
   }
 
+  Future<bool> deleteTodayRestDay() => _localDataSource.deleteTodayRestDay();
+
   Future<List<ExerciseDefinition>> getRoutineExercises(String routineName) {
     return _localDataSource.getRoutineExercises(routineName);
   }

@@ -84,4 +84,14 @@ class HomeCubit extends Cubit<HomeState> {
     await _notificationService?.refreshSchedules();
     await loadUser();
   }
+
+  void selectTodayWorkout(String routineName) {
+    emit(state.copyWith(nextRoutineName: routineName));
+  }
+
+  Future<void> undoRestDay() async {
+    await _workoutRepository.deleteTodayRestDay();
+    await _notificationService?.refreshSchedules();
+    await loadUser();
+  }
 }

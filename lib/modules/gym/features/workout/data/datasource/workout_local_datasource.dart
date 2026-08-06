@@ -123,6 +123,23 @@ class WorkoutLocalDataSource {
     await _isar.writeTxn(() => _isar.workoutSessionLogs.put(session));
   }
 
+  Future<bool> deleteTodayRestDay() async {
+    final today = DateTime.now();
+    final startOfDay = DateTime(today.year, today.month, today.day);
+    final startOfTomorrow = startOfDay.add(const Duration(days: 1));
+    final restSession = await _isar.workoutSessionLogs
+        .filter()
+        .timestampBetween(startOfDay, startOfTomorrow, includeUpper: false)
+        .executedRoutineNameEqualTo('Rest Day', caseSensitive: false)
+        .sortByTimestampDesc()
+        .findFirst();
+
+    if (restSession == null) return false;
+    return _isar.writeTxn(
+      () => _isar.workoutSessionLogs.delete(restSession.id),
+    );
+  }
+
   Future<List<WorkoutSessionLog>> getWorkoutSessions() {
     return _isar.workoutSessionLogs.where().sortByTimestampDesc().findAll();
   }

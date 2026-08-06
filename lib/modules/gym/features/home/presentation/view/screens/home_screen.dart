@@ -53,6 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     nextRoutineName: state.nextRoutineName,
                     hasSessionToday: state.hasSessionToday,
                     todaySessionName: state.todaySessionName,
+                    canUndoRestDay: state.todaySessionName == 'Rest Day',
                   ),
           ),
         );
@@ -143,12 +144,14 @@ class _SmartHubView extends StatelessWidget {
   final String nextRoutineName;
   final bool hasSessionToday;
   final String? todaySessionName;
+  final bool canUndoRestDay;
 
   const _SmartHubView({
     required this.userName,
     required this.nextRoutineName,
     required this.hasSessionToday,
     required this.todaySessionName,
+    required this.canUndoRestDay,
   });
 
   @override
@@ -244,6 +247,14 @@ class _SmartHubView extends StatelessWidget {
                         : 'start_workout'.tr(),
                   ),
                 ),
+                if (canUndoRestDay) ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () => _confirmUndoRestDay(context),
+                    icon: const Icon(Icons.undo_rounded),
+                    label: Text('undo_rest_day'.tr()),
+                  ),
+                ],
               ],
             ),
           ),
@@ -290,35 +301,41 @@ class _SmartHubView extends StatelessWidget {
   }
 
   void _showPlanOptions(BuildContext context, String nextRoutineName) {
+    final workoutOptions = [
+      'Push Day',
+      'Pull Day',
+      'Legs Day',
+      'Upper Day',
+      'Cardio Day',
+    ].where((routineName) => routineName != nextRoutineName).toList();
+
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       backgroundColor: const Color(0xFF15120D),
       builder: (bottomSheetContext) {
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+            child: ListView(
+              shrinkWrap: true,
               children: [
-                _PlanOptionTile(
-                  icon: Icons.fitness_center_rounded,
-                  title: 'today_workout'.tr(),
-                  subtitle: nextRoutineName,
-                  onTap: () {
-                    Navigator.of(bottomSheetContext).pop();
-                    AppRoutes.activeWorkout.push(extra: nextRoutineName);
-                  },
-                ),
-                _PlanOptionTile(
-                  icon: Icons.directions_run_rounded,
-                  title: 'cardio_day'.tr(),
-                  subtitle: 'log_cardio_today'.tr(),
-                  onTap: () {
-                    Navigator.of(bottomSheetContext).pop();
-                    AppRoutes.activeWorkout.push(extra: 'Cardio Day');
-                  },
-                ),
+                for (final routineName in workoutOptions)
+                  _PlanOptionTile(
+                    icon: routineName == 'Cardio Day'
+                        ? Icons.directions_run_rounded
+                        : Icons.fitness_center_rounded,
+                    title: routineName == 'Cardio Day'
+                        ? 'cardio_day'.tr()
+                        : routineName,
+                    subtitle: 'choose_workout_today'.tr(),
+                    onTap: () => _selectPlanOption(
+                      context: context,
+                      bottomSheetContext: bottomSheetContext,
+                      routineName: routineName,
+                    ),
+                  ),
                 _PlanOptionTile(
                   icon: Icons.hotel_rounded,
                   title: 'rest_day'.tr(),
@@ -334,6 +351,40 @@ class _SmartHubView extends StatelessWidget {
         );
       },
     );
+  }
+
+  void _selectPlanOption({
+    required BuildContext context,
+    required BuildContext bottomSheetContext,
+    required String routineName,
+  }) {
+    Navigator.of(bottomSheetContext).pop();
+    context.read<HomeCubit>().selectTodayWorkout(routineName);
+  }
+
+  Future<void> _confirmUndoRestDay(BuildContext context) async {
+    final shouldUndo = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('undo_rest_day'.tr()),
+        content: Text('undo_rest_day_message'.tr()),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text('cancel'.tr()),
+          ),
+          FilledButton.icon(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            icon: const Icon(Icons.undo_rounded),
+            label: Text('undo'.tr()),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldUndo == true && context.mounted) {
+      await context.read<HomeCubit>().undoRestDay();
+    }
   }
 }
 
