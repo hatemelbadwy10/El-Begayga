@@ -38,7 +38,7 @@ Future<void> configureDependencies() async {
   await sl<LocalNotificationService>().initialize();
   await sl<LocalNotificationService>().refreshSchedules();
 
-  sl.registerFactory<HomeCubit>(
+  sl.registerLazySingleton<HomeCubit>(
     () => HomeCubit(
       sl<HomeRepository>(),
       sl<WorkoutRepository>(),

@@ -61,6 +61,8 @@ class ActiveWorkoutDraft {
   int? cardioCalories;
 
   String cardioNotes = '';
+
+  int? editingSessionId;
 }
 
 @embedded
@@ -90,6 +92,8 @@ class ActiveWorkoutSetDraft {
 
   double? weightKg;
 
+  String weightUnit = 'kg';
+
   int? reps;
 
   bool isCompleted = false;
@@ -100,6 +104,8 @@ class WorkoutSetLog {
   int setNumber = 0;
 
   double? weightKg;
+
+  String weightUnit = 'kg';
 
   int? reps;
 

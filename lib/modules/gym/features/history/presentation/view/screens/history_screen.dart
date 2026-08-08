@@ -1,7 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gym_cycle/core/config/router/app_route.dart';
 
+import '../../../../../../../core/config/router/route_manager.dart';
 import '../../../../workout/data/model/workout_schema.dart';
 import '../../controller/history_cubit/history_cubit.dart';
 
@@ -66,7 +68,8 @@ class _CalendarHistoryView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final focusedMonth = DateTime.now();
+    final now = DateTime.now().subtract(const Duration(hours: 3));
+    final focusedMonth = now; // We focus on current logical month
     final monthStart = DateTime(focusedMonth.year, focusedMonth.month);
     final daysInMonth = DateUtils.getDaysInMonth(
       focusedMonth.year,
@@ -103,7 +106,11 @@ class _CalendarHistoryView extends StatelessWidget {
             final date = DateTime(focusedMonth.year, focusedMonth.month, day);
             final daySessions = sessionsByDay[_dayKey(date)] ?? const [];
 
-            return _CalendarDayCell(day: day, sessions: daySessions);
+            return _CalendarDayCell(
+              day: day,
+              date: date,
+              sessions: daySessions,
+            );
           },
         ),
         const SizedBox(height: 22),
@@ -115,11 +122,13 @@ class _CalendarHistoryView extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         ...sessions
-            .where(
-              (session) =>
-                  session.timestamp.year == focusedMonth.year &&
-                  session.timestamp.month == focusedMonth.month,
-            )
+            .where((session) {
+              final logicalDate = session.timestamp.subtract(
+                const Duration(hours: 3),
+              );
+              return logicalDate.year == focusedMonth.year &&
+                  logicalDate.month == focusedMonth.month;
+            })
             .map((session) => _SessionCard(session: session)),
       ],
     );
@@ -153,27 +162,51 @@ class _WeekdayHeader extends StatelessWidget {
 
 class _CalendarDayCell extends StatelessWidget {
   final int day;
+  final DateTime date;
   final List<WorkoutSessionLog> sessions;
 
-  const _CalendarDayCell({required this.day, required this.sessions});
+  const _CalendarDayCell({
+    required this.day,
+    required this.date,
+    required this.sessions,
+  });
 
   @override
   Widget build(BuildContext context) {
     final hasSession = sessions.isNotEmpty;
+    final now = DateTime.now().subtract(const Duration(hours: 3));
+    final todayDate = DateTime(now.year, now.month, now.day);
+    final cellDate = DateTime(date.year, date.month, date.day);
+    final isFuture = cellDate.isAfter(todayDate);
 
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: hasSession
           ? () => _showSessionDetails(context, sessions.first)
-          : null,
+          : (isFuture
+              ? () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('cannot_add_future_workout'.tr()),
+                      duration: const Duration(seconds: 2),
+                    ),
+                  );
+                }
+              : () => _showAddPastSessionOptions(context, date)),
       child: Container(
         decoration: BoxDecoration(
-          color: hasSession ? const Color(0xFF2A2318) : const Color(0xFF0E0C09),
+          color: hasSession
+              ? const Color(0xFF2A2318)
+              : (isFuture
+                  ? const Color(0xFF0A0907).withValues(alpha: 0.4)
+                  : const Color(0xFF0E0C09)),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: hasSession
                 ? const Color(0xFFF5B942)
-                : const Color(0xFF2A2318),
+                : (isFuture
+                    ? const Color(0xFF1E1912)
+                    : const Color(0xFF2A2318)),
           ),
         ),
         child: Column(
@@ -183,7 +216,11 @@ class _CalendarDayCell extends StatelessWidget {
               '$day',
               style: TextStyle(
                 fontWeight: FontWeight.w900,
-                color: hasSession ? Colors.white : const Color(0xFF8A7B62),
+                color: hasSession
+                    ? Colors.white
+                    : (isFuture
+                        ? const Color(0xFF4A4032)
+                        : const Color(0xFF8A7B62)),
               ),
             ),
             if (hasSession) ...[
@@ -345,11 +382,27 @@ void _showSessionDetails(BuildContext context, WorkoutSessionLog session) {
             controller: scrollController,
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
             children: [
-              Text(
-                session.executedRoutineName,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w900,
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      session.executedRoutineName,
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      AppRoutes.activeWorkout.push(
+                        extra: {'session': session},
+                      );
+                    },
+                    icon: const Icon(Icons.edit_rounded, color: Color(0xFFF5B942)),
+                  ),
+                ],
               ),
               const SizedBox(height: 6),
               Text(
@@ -399,7 +452,7 @@ void _showSessionDetails(BuildContext context, WorkoutSessionLog session) {
                           ),
                           Expanded(
                             child: Text(
-                              '${set.weightKg?.toStringAsFixed(1) ?? '--'} kg x ${set.reps ?? '--'}',
+                              '${set.weightKg?.toStringAsFixed(1) ?? '--'} ${set.weightUnit} x ${set.reps ?? '--'}',
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 color: set.isCompleted
@@ -425,6 +478,85 @@ void _showSessionDetails(BuildContext context, WorkoutSessionLog session) {
             ],
           );
         },
+      );
+    },
+  );
+}
+
+void _showAddPastSessionOptions(BuildContext context, DateTime date) {
+  final now = DateTime.now().subtract(const Duration(hours: 3));
+  final todayDate = DateTime(now.year, now.month, now.day);
+  final cellDate = DateTime(date.year, date.month, date.day);
+  if (cellDate.isAfter(todayDate)) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('cannot_add_future_workout'.tr()),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+    return;
+  }
+
+  final workoutOptions = [
+    'Push Day',
+    'Pull Day',
+    'Legs Day',
+    'Upper Day',
+    'Cardio Day',
+  ];
+
+  showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    backgroundColor: const Color(0xFF15120D),
+    builder: (bottomSheetContext) {
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
+                child: Text(
+                  DateFormat('MMM d, yyyy').format(date),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              for (final routineName in workoutOptions)
+                ListTile(
+                  leading: Icon(
+                    routineName == 'Cardio Day'
+                        ? Icons.directions_run_rounded
+                        : Icons.fitness_center_rounded,
+                    color: const Color(0xFFF5B942),
+                  ),
+                  title: Text(
+                    routineName == 'Cardio Day'
+                        ? 'cardio_day'.tr()
+                        : routineName,
+                    style: const TextStyle(fontWeight: FontWeight.w900),
+                  ),
+                  subtitle: Text('choose_workout_today'.tr()),
+                  onTap: () {
+                    Navigator.of(bottomSheetContext).pop();
+                    AppRoutes.activeWorkout.push(
+                      extra: {
+                        'routineName': routineName,
+                        'backdateTimestamp': date.add(
+                          const Duration(hours: 12),
+                        ), // set time to midday
+                      },
+                    );
+                  },
+                ),
+            ],
+          ),
+        ),
       );
     },
   );
@@ -466,7 +598,8 @@ Map<String, List<WorkoutSessionLog>> _groupSessionsByDay(
 ) {
   final result = <String, List<WorkoutSessionLog>>{};
   for (final session in sessions) {
-    result.putIfAbsent(_dayKey(session.timestamp), () => []).add(session);
+    final logicalDate = session.timestamp.subtract(const Duration(hours: 3));
+    result.putIfAbsent(_dayKey(logicalDate), () => []).add(session);
   }
   return result;
 }

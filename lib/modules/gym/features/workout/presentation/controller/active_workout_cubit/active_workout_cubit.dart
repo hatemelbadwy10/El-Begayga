@@ -25,10 +25,10 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     return super.close();
   }
 
-  Future<void> loadRoutine(String routineName) async {
-    emit(state.copyWith(status: ActiveWorkoutStatus.loading));
+  Future<void> loadRoutine(String routineName, {DateTime? backdateTimestamp}) async {
+    emit(state.copyWith(status: ActiveWorkoutStatus.loading, backdateTimestamp: backdateTimestamp));
     try {
-      if (await _repository.hasSessionToday()) {
+      if (backdateTimestamp == null && await _repository.hasSessionToday()) {
         emit(
           state.copyWith(
             status: ActiveWorkoutStatus.failure,
@@ -117,6 +117,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
           WorkoutSetLog()
             ..setNumber = setNumber
             ..weightKg = setInput.weightKg
+            ..weightUnit = setInput.weightUnit
             ..reps = setInput.reps
             ..isCompleted = state.isSetCompleted(
               exerciseIndex: exerciseIndex,
@@ -138,6 +139,8 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     await _repository.saveCompletedRoutine(
       routineName: state.routineName,
       exercises: exerciseLogs,
+      timestamp: state.backdateTimestamp,
+      sessionId: state.editingSessionId,
     );
     await _notificationService?.refreshSchedules();
   }
@@ -158,6 +161,8 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
           ..notes = cardio.notes
           ..sets = [],
       ],
+      timestamp: state.backdateTimestamp,
+      sessionId: state.editingSessionId,
     );
     await _notificationService?.refreshSchedules();
   }
@@ -308,6 +313,33 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     _queuePersistDraft();
   }
 
+  void updateSetWeightUnit({
+    required int exerciseIndex,
+    required int setNumber,
+  }) {
+    final setId = _setId(exerciseIndex: exerciseIndex, setNumber: setNumber);
+    final currentInput = state.setInputs[setId] ?? const ActiveSetInput();
+
+    String newUnit;
+    switch (currentInput.weightUnit) {
+      case 'kg':
+        newUnit = 'lbs';
+        break;
+      case 'lbs':
+        newUnit = 'plates';
+        break;
+      default:
+        newUnit = 'kg';
+        break;
+    }
+
+    final setInputs = Map<String, ActiveSetInput>.from(state.setInputs)
+      ..[setId] = currentInput.copyWith(weightUnit: newUnit);
+
+    emit(state.copyWith(setInputs: setInputs));
+    _queuePersistDraft();
+  }
+
   void updateSetReps({
     required int exerciseIndex,
     required int setNumber,
@@ -342,6 +374,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
   Future<void> _persistDraft() {
     final draft = ActiveWorkoutDraft()
       ..routineName = state.routineName
+      ..editingSessionId = state.editingSessionId
       ..updatedAt = DateTime.now()
       ..cardioDurationMinutes = state.cardioInput.durationMinutes
       ..cardioDistanceKm = state.cardioInput.distanceKm
@@ -369,6 +402,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
           ..exerciseIndex = exerciseIndex
           ..setNumber = setNumber
           ..weightKg = input.weightKg
+          ..weightUnit = input.weightUnit
           ..reps = input.reps
           ..isCompleted = state.completedSets.contains(setId),
       );
@@ -400,7 +434,11 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     return {
       for (final set in draft.sets)
         _setId(exerciseIndex: set.exerciseIndex, setNumber: set.setNumber):
-            ActiveSetInput(weightKg: set.weightKg, reps: set.reps),
+            ActiveSetInput(
+              weightKg: set.weightKg,
+              weightUnit: set.weightUnit,
+              reps: set.reps,
+            ),
     };
   }
 
@@ -453,5 +491,81 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
       return bVolume.compareTo(aVolume);
     });
     return completedSets.first;
+  }
+
+  Future<void> loadSessionForEdit(WorkoutSessionLog session) async {
+    emit(state.copyWith(status: ActiveWorkoutStatus.loading));
+    try {
+      final routineName = session.executedRoutineName;
+      final exercises = await _repository.getRoutineExercises(routineName);
+      final exerciseSetCounts = await _repository.getRoutineExerciseSetCounts(routineName);
+      final exerciseSetsToFailure = await _repository.getRoutineExerciseSetsToFailure(routineName);
+
+      final completedSets = <String>{};
+      final setInputs = <String, ActiveSetInput>{};
+      CardioInput cardioInput = const CardioInput();
+
+      for (var exerciseIndex = 0; exerciseIndex < session.exercises.length; exerciseIndex++) {
+        final exerciseLog = session.exercises[exerciseIndex];
+        
+        if (exerciseLog.targetMuscleGroup == 'Cardio') {
+          cardioInput = CardioInput(
+            durationMinutes: exerciseLog.durationMinutes,
+            distanceKm: exerciseLog.distanceKm,
+            calories: exerciseLog.calories,
+            notes: exerciseLog.notes,
+          );
+          continue;
+        }
+
+        for (final setLog in exerciseLog.sets) {
+          final setId = _setId(exerciseIndex: exerciseIndex, setNumber: setLog.setNumber);
+          setInputs[setId] = ActiveSetInput(
+            weightKg: setLog.weightKg,
+            weightUnit: setLog.weightUnit,
+            reps: setLog.reps,
+          );
+          if (setLog.isCompleted) {
+            completedSets.add(setId);
+          }
+        }
+      }
+
+      final previousStats = <String, String>{};
+      final exerciseHistory = <String, List<String>>{};
+
+      for (final exercise in exercises) {
+        var historyEntries = await _repository.getExerciseHistory(exercise.name);
+        if (historyEntries.isEmpty && exercise.englishName.isNotEmpty) {
+          historyEntries = await _repository.getExerciseHistory(exercise.englishName);
+        }
+        previousStats[exercise.name] = _formatPreviousStat(historyEntries);
+        exerciseHistory[exercise.name] = historyEntries.take(8).map(_formatHistoryEntry).toList();
+      }
+
+      emit(
+        state.copyWith(
+          status: ActiveWorkoutStatus.ready,
+          routineName: routineName,
+          exercises: exercises,
+          exerciseSetCounts: exerciseSetCounts,
+          exerciseSetsToFailure: exerciseSetsToFailure,
+          previousStats: previousStats,
+          exerciseHistory: exerciseHistory,
+          completedSets: completedSets,
+          setInputs: setInputs,
+          cardioInput: cardioInput,
+          editingSessionId: session.id,
+          backdateTimestamp: session.timestamp,
+        ),
+      );
+    } catch (error) {
+      emit(
+        state.copyWith(
+          status: ActiveWorkoutStatus.failure,
+          errorMessage: error.toString(),
+        ),
+      );
+    }
   }
 }

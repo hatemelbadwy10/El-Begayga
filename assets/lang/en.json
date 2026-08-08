@@ -105,5 +105,6 @@
   "progressive_overload_subtitle": "Latest best set compared with the previous best set per exercise",
   "not_enough_progress_data": "Log the same exercise at least twice to see overload direction.",
   "no_progress_yet": "No progress data yet",
-  "no_progress_yet_subtitle": "Save workouts with completed sets to see weekly volume, monthly volume, and overload."
+  "no_progress_yet_subtitle": "Save workouts with completed sets to see weekly volume, monthly volume, and overload.",
+  "cannot_add_future_workout": "You cannot add a workout for a future date."
 }

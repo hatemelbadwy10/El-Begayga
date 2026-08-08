@@ -26,11 +26,15 @@ class WorkoutRepository {
   Future<void> saveCompletedRoutine({
     required String routineName,
     required List<ExerciseLog> exercises,
-  }) {
+    DateTime? timestamp,
+    int? sessionId,
+  }) async {
     return _localDataSource.saveCompletedRoutine(
       routineName: routineName,
       exercises: exercises,
       allowMultipleSessionsToday: allowMultipleSessionsToday,
+      timestamp: timestamp,
+      sessionId: sessionId,
     );
   }
 

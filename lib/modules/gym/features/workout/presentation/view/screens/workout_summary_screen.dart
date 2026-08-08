@@ -6,6 +6,7 @@ import 'package:gym_cycle/core/config/service_locator/injection.dart';
 
 import '../../../data/model/workout_schema.dart';
 import '../../../data/repository/workout_repository.dart';
+import 'package:gym_cycle/modules/gym/features/home/presentation/controller/home_cubit/home_cubit.dart';
 
 class WorkoutSummaryScreen extends StatelessWidget {
   const WorkoutSummaryScreen({super.key});
@@ -101,7 +102,10 @@ class WorkoutSummaryScreen extends StatelessWidget {
                 ),
                 const Spacer(),
                 FilledButton(
-                  onPressed: AppRoutes.home.go,
+                  onPressed: () {
+                    sl<HomeCubit>().loadUser();
+                    AppRoutes.home.go();
+                  },
                   child: Text('back_home'.tr()),
                 ),
               ],

@@ -14,6 +14,8 @@ class ActiveWorkoutState extends Equatable {
   final Map<String, List<String>> exerciseHistory;
   final CardioInput cardioInput;
   final String errorMessage;
+  final DateTime? backdateTimestamp;
+  final int? editingSessionId;
 
   const ActiveWorkoutState({
     this.status = ActiveWorkoutStatus.initial,
@@ -27,6 +29,8 @@ class ActiveWorkoutState extends Equatable {
     this.exerciseHistory = const <String, List<String>>{},
     this.cardioInput = const CardioInput(),
     this.errorMessage = '',
+    this.backdateTimestamp,
+    this.editingSessionId,
   });
 
   ActiveWorkoutState copyWith({
@@ -41,6 +45,8 @@ class ActiveWorkoutState extends Equatable {
     Map<String, List<String>>? exerciseHistory,
     CardioInput? cardioInput,
     String? errorMessage,
+    DateTime? backdateTimestamp,
+    int? editingSessionId,
   }) {
     return ActiveWorkoutState(
       status: status ?? this.status,
@@ -55,6 +61,8 @@ class ActiveWorkoutState extends Equatable {
       exerciseHistory: exerciseHistory ?? this.exerciseHistory,
       cardioInput: cardioInput ?? this.cardioInput,
       errorMessage: errorMessage ?? this.errorMessage,
+      backdateTimestamp: backdateTimestamp ?? this.backdateTimestamp,
+      editingSessionId: editingSessionId ?? this.editingSessionId,
     );
   }
 
@@ -106,29 +114,38 @@ class ActiveWorkoutState extends Equatable {
     exerciseHistory,
     cardioInput,
     errorMessage,
+    backdateTimestamp,
+    editingSessionId,
   ];
 }
 
 class ActiveSetInput extends Equatable {
   final double? weightKg;
+  final String weightUnit;
   final int? reps;
 
-  const ActiveSetInput({this.weightKg, this.reps});
+  const ActiveSetInput({
+    this.weightKg,
+    this.weightUnit = 'kg',
+    this.reps,
+  });
 
   ActiveSetInput copyWith({
     double? weightKg,
     bool clearWeightKg = false,
+    String? weightUnit,
     int? reps,
     bool clearReps = false,
   }) {
     return ActiveSetInput(
       weightKg: clearWeightKg ? null : weightKg ?? this.weightKg,
+      weightUnit: weightUnit ?? this.weightUnit,
       reps: clearReps ? null : reps ?? this.reps,
     );
   }
 
   @override
-  List<Object?> get props => [weightKg, reps];
+  List<Object?> get props => [weightKg, weightUnit, reps];
 }
 
 class CardioInput extends Equatable {

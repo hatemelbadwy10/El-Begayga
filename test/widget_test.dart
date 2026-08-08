@@ -56,6 +56,8 @@ class _FakeWorkoutRepository extends WorkoutRepository {
   Future<void> saveCompletedRoutine({
     required String routineName,
     required List<ExerciseLog> exercises,
+    DateTime? timestamp,
+    int? sessionId,
   }) async {}
 
   @override

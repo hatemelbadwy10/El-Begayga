@@ -15,6 +15,7 @@ import '../features/splash/presentation/view/screens/splash_screen.dart';
 import '../features/workout/presentation/controller/active_workout_cubit/active_workout_cubit.dart';
 import '../features/workout/presentation/view/screens/active_workout_screen.dart';
 import '../features/workout/presentation/view/screens/workout_summary_screen.dart';
+import '../features/workout/data/model/workout_schema.dart';
 
 class GymRoutes extends BaseRouter {
   @override
@@ -28,8 +29,8 @@ class GymRoutes extends BaseRouter {
       GoRoute(
         name: AppRoutes.home.name,
         path: AppRoutes.home.path,
-        builder: (context, state) => BlocProvider(
-          create: (_) => sl<HomeCubit>()..loadUser(),
+        builder: (context, state) => BlocProvider.value(
+          value: sl<HomeCubit>()..loadUser(),
           child: const HomeScreen(),
         ),
       ),
@@ -38,8 +39,34 @@ class GymRoutes extends BaseRouter {
         path: AppRoutes.activeWorkout.path,
         builder: (context, state) => BlocProvider(
           create: (_) {
-            final routineName = state.extra as String? ?? 'Push Day';
-            return sl<ActiveWorkoutCubit>()..loadRoutine(routineName);
+            String routineName = 'Push Day';
+            DateTime? backdateTimestamp;
+            WorkoutSessionLog? editingSession;
+            
+            if (state.extra is String) {
+              routineName = state.extra as String;
+            } else if (state.extra is WorkoutSessionLog) {
+              editingSession = state.extra as WorkoutSessionLog;
+            } else if (state.extra is Map<String, dynamic>) {
+              final extra = state.extra as Map<String, dynamic>;
+              if (extra.containsKey('session')) {
+                editingSession = extra['session'] as WorkoutSessionLog?;
+              } else {
+                routineName = extra['routineName'] as String? ?? 'Push Day';
+                backdateTimestamp = extra['backdateTimestamp'] as DateTime?;
+              }
+            }
+
+            final cubit = sl<ActiveWorkoutCubit>();
+            if (editingSession != null) {
+              cubit.loadSessionForEdit(editingSession);
+            } else {
+              cubit.loadRoutine(
+                routineName,
+                backdateTimestamp: backdateTimestamp,
+              );
+            }
+            return cubit;
           },
           child: const ActiveWorkoutScreen(),
         ),

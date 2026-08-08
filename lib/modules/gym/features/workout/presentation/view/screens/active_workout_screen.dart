@@ -17,48 +17,56 @@ class ActiveWorkoutScreen extends StatelessWidget {
       builder: (context, state) {
         return Scaffold(
           appBar: AppBar(title: Text(state.routineName)),
-          body: _ActiveWorkoutBody(state: state),
-          bottomNavigationBar: SafeArea(
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
-                color: Color(0xFF070604),
-                border: Border(top: BorderSide(color: Color(0xFF2A2318))),
-              ),
-              child: FilledButton(
-                onPressed: () async {
-                  final cubit = context.read<ActiveWorkoutCubit>();
-                  final validationMessage = cubit.validateWorkoutCompletion();
-                  if (validationMessage != null) {
-                    ScaffoldMessenger.of(context)
-                      ..hideCurrentSnackBar()
-                      ..showSnackBar(
-                        SnackBar(content: Text(validationMessage.tr())),
-                      );
-                    return;
-                  }
+          body: Column(
+            children: [
+              Expanded(child: _ActiveWorkoutBody(state: state)),
+              SafeArea(
+                top: false,
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF070604),
+                    border: Border(top: BorderSide(color: Color(0xFF2A2318))),
+                  ),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: () async {
+                        final cubit = context.read<ActiveWorkoutCubit>();
+                        final validationMessage = cubit.validateWorkoutCompletion();
+                        if (validationMessage != null) {
+                          ScaffoldMessenger.of(context)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              SnackBar(content: Text(validationMessage.tr())),
+                            );
+                          return;
+                        }
 
-                  try {
-                    await cubit.finishWorkout();
-                  } catch (error) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(SnackBar(content: Text('$error')));
-                    }
-                    return;
-                  }
-                  if (context.mounted) {
-                    AppRoutes.workoutSummary.push();
-                  }
-                },
-                child: Text(
-                  state.isCardioDay
-                      ? 'save_cardio'.tr()
-                      : 'finish_workout'.tr(),
+                        try {
+                          await cubit.finishWorkout();
+                        } catch (error) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(SnackBar(content: Text('$error')));
+                          }
+                          return;
+                        }
+                        if (context.mounted) {
+                          AppRoutes.workoutSummary.push();
+                        }
+                      },
+                      child: Text(
+                        state.isCardioDay
+                            ? 'save_cardio'.tr()
+                            : 'finish_workout'.tr(),
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
         );
       },
@@ -304,9 +312,14 @@ class _ExerciseLogCardState extends State<_ExerciseLogCard> {
                       exerciseIndex: widget.exerciseIndex,
                       setNumber: setNumber - 1,
                     );
+                final input = state.setInput(
+                  exerciseIndex: widget.exerciseIndex,
+                  setNumber: setNumber,
+                );
                 return _SetInputRow(
                   exerciseIndex: widget.exerciseIndex,
                   setNumber: setNumber,
+                  weightUnit: input.weightUnit,
                   weightFocusNode: _weightFocusNodes[setIndex],
                   nextWeightFocusNode: setIndex + 1 < _weightFocusNodes.length
                       ? _weightFocusNodes[setIndex + 1]
@@ -398,6 +411,7 @@ class _ExerciseLogCardState extends State<_ExerciseLogCard> {
 class _SetInputRow extends StatelessWidget {
   final int exerciseIndex;
   final int setNumber;
+  final String weightUnit;
   final FocusNode weightFocusNode;
   final FocusNode? nextWeightFocusNode;
   final bool isCompleted;
@@ -406,6 +420,7 @@ class _SetInputRow extends StatelessWidget {
   const _SetInputRow({
     required this.exerciseIndex,
     required this.setNumber,
+    required this.weightUnit,
     required this.weightFocusNode,
     required this.nextWeightFocusNode,
     required this.isCompleted,
@@ -471,7 +486,30 @@ class _SetInputRow extends StatelessWidget {
                       inputFormatters: [
                         FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                       ],
-                      decoration: InputDecoration(labelText: 'kg'.tr()),
+                      decoration: InputDecoration(
+                        labelText: 'weight'.tr(),
+                        suffixIcon: TextButton(
+                          onPressed: canEdit
+                              ? () => context
+                                      .read<ActiveWorkoutCubit>()
+                                      .updateSetWeightUnit(
+                                        exerciseIndex: exerciseIndex,
+                                        setNumber: setNumber,
+                                      )
+                              : null,
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(40, 40),
+                          ),
+                          child: Text(
+                            weightUnit,
+                            style: TextStyle(
+                              color: canEdit ? const Color(0xFFF5B942) : completedColor,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),

@@ -58,7 +58,13 @@ class WorkoutLocalDataSource {
 
     if (lastSession == null) return routineCycle.first;
 
-    final daysAbsent = DateTime.now().difference(lastSession.timestamp).inDays;
+    final today = DateTime.now().subtract(const Duration(hours: 3));
+    final logicalStartOfToday = DateTime(today.year, today.month, today.day);
+
+    final lastSessionLogical = lastSession.timestamp.subtract(const Duration(hours: 3));
+    final logicalStartOfLastSession = DateTime(lastSessionLogical.year, lastSessionLogical.month, lastSessionLogical.day);
+
+    final daysAbsent = logicalStartOfToday.difference(logicalStartOfLastSession).inDays;
     if (daysAbsent >= 3) return routineCycle.first;
 
     final nextIndex = (lastSession.cycleIndex + 1) % routineCycle.length;
@@ -66,12 +72,13 @@ class WorkoutLocalDataSource {
   }
 
   Future<bool> hasSessionToday() async {
-    final today = DateTime.now();
-    final startOfDay = DateTime(today.year, today.month, today.day);
-    final startOfTomorrow = startOfDay.add(const Duration(days: 1));
+    final today = DateTime.now().subtract(const Duration(hours: 3));
+    final logicalStartOfDay = DateTime(today.year, today.month, today.day);
+    final actualStartOfDay = logicalStartOfDay.add(const Duration(hours: 3));
+    final actualStartOfTomorrow = actualStartOfDay.add(const Duration(days: 1));
     final session = await _isar.workoutSessionLogs
         .filter()
-        .timestampBetween(startOfDay, startOfTomorrow, includeUpper: false)
+        .timestampBetween(actualStartOfDay, actualStartOfTomorrow, includeUpper: false)
         .findFirst();
     return session != null;
   }
@@ -84,9 +91,14 @@ class WorkoutLocalDataSource {
     required String routineName,
     required List<ExerciseLog> exercises,
     required bool allowMultipleSessionsToday,
+    DateTime? timestamp,
+    int? sessionId,
   }) async {
     if (!allowMultipleSessionsToday && await hasSessionToday()) {
-      throw StateError('You already logged today. Start again tomorrow.');
+      // If we are backdating or editing, don't throw this error unless we actually check the specific day.
+      if (timestamp == null && sessionId == null) {
+        throw StateError('You already logged today. Start again tomorrow.');
+      }
     }
 
     final routine = await _isar.routineTemplates
@@ -95,7 +107,8 @@ class WorkoutLocalDataSource {
         .findFirst();
 
     final session = WorkoutSessionLog()
-      ..timestamp = DateTime.now()
+      ..id = sessionId ?? Isar.autoIncrement
+      ..timestamp = timestamp ?? DateTime.now()
       ..executedRoutineName = routineName
       ..cycleIndex = routine?.cycleIndex ?? 0
       ..exercises = exercises;
@@ -124,12 +137,13 @@ class WorkoutLocalDataSource {
   }
 
   Future<bool> deleteTodayRestDay() async {
-    final today = DateTime.now();
-    final startOfDay = DateTime(today.year, today.month, today.day);
-    final startOfTomorrow = startOfDay.add(const Duration(days: 1));
+    final today = DateTime.now().subtract(const Duration(hours: 3));
+    final logicalStartOfDay = DateTime(today.year, today.month, today.day);
+    final actualStartOfDay = logicalStartOfDay.add(const Duration(hours: 3));
+    final actualStartOfTomorrow = actualStartOfDay.add(const Duration(days: 1));
     final restSession = await _isar.workoutSessionLogs
         .filter()
-        .timestampBetween(startOfDay, startOfTomorrow, includeUpper: false)
+        .timestampBetween(actualStartOfDay, actualStartOfTomorrow, includeUpper: false)
         .executedRoutineNameEqualTo('Rest Day', caseSensitive: false)
         .sortByTimestampDesc()
         .findFirst();
